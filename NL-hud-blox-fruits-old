@@ -1,5 +1,5 @@
 -- ============================================================
--- NL HUB x FLUENT UI - FULL COMPLETE (Sea 1 - Max Lv. 750)
+-- NL HUB x NHATCO OBSIDIAN GLASS UI - FULL COMPLETE (Sea 1 - Max Lv. 750)
 -- ============================================================
 
 if not game:IsLoaded() then
@@ -44,7 +44,7 @@ local Constants = {
 }
 
 -- ==========================================
--- 1. DỮ LIỆU & CẤU HÌNH MẶC ĐỊNH
+-- 1. DỮ LIỆU & CẤU HÌNH MẶC ĐỊNH (GIỮ NGUYÊN)
 -- ==========================================
 local DataTables = {
     WeaponTypes = { "Melee", "Blox Fruit", "Sword", "Gun" },
@@ -249,12 +249,16 @@ local function TrackConn(conn)
     return conn
 end
 
+local function GetGuiParent()
+    if Services.RunService:IsStudio() and PlayerGui then return PlayerGui end
+    local ok, hui = pcall(function() return gethui and gethui() end)
+    if ok and hui then return hui end
+    local canCore = pcall(function() return Services.CoreGui.Name end)
+    return canCore and Services.CoreGui or PlayerGui
+end
+
 local function SafeParentGui(gui)
-    if Services.RunService:IsStudio() and PlayerGui then gui.Parent = PlayerGui; return end
-    local ok = false
-    if gethui then ok = pcall(function() gui.Parent = gethui() end) end
-    if not ok then ok = pcall(function() gui.Parent = Services.CoreGui end) end
-    if not ok and PlayerGui then pcall(function() gui.Parent = PlayerGui end) end
+    gui.Parent = GetGuiParent()
 end
 
 local function CleanupOldGuis()
@@ -501,7 +505,6 @@ local function PerformAutoClick()
     end
 end
 
--- Remote Black Leg ("M1", combo) + fallback Remote(3) / Activate
 local function FireM1Once()
     local char = LocalPlayer.Character
     if not char then return end
@@ -537,61 +540,1500 @@ local function ExecuteAnyEnabledAttack()
 end
 
 -- ==========================================
--- 4. TẢI FLUENT UI (NHỎ GỌN + VUỐT MƯỢT, KHÔNG CHỈNH SỬA UI)
+-- 4. NHATCO UI LIBRARY + OBSIDIAN GLASS + ICON TAB
 -- ==========================================
-local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+local Theme = {
+    BgDark = Color3.fromRGB(6, 12, 24),
+    BgSidebar = Color3.fromRGB(9, 18, 36),
+    BgContent = Color3.fromRGB(11, 22, 43),
+    BgCard = Color3.fromRGB(15, 30, 58),
+    BgRow = Color3.fromRGB(19, 38, 74),
+    BgActiveTab = Color3.fromRGB(22, 58, 110),
+    StrokeSubtle = Color3.fromRGB(36, 66, 116),
+    StrokeAccent = Color3.fromRGB(56, 189, 248),
+    AccentCyan = Color3.fromRGB(56, 189, 248),
+    AccentBlue = Color3.fromRGB(37, 99, 235),
+    AccentBlueHover = Color3.fromRGB(59, 130, 246),
+    DangerRed = Color3.fromRGB(220, 38, 38),
+    DangerHover = Color3.fromRGB(239, 68, 68),
+    TextMain = Color3.fromRGB(246, 250, 255),
+    TextSub = Color3.fromRGB(156, 178, 212),
+    Green = Color3.fromRGB(34, 197, 94),
+    Gold = Color3.fromRGB(250, 204, 21),
+    Discord = Color3.fromRGB(67, 79, 168),
+    DiscordHover = Color3.fromRGB(88, 101, 242),
+    ToggleOn = Color3.fromRGB(37, 130, 246),
+    ToggleOff = Color3.fromRGB(52, 70, 98),
+}
 
-local Window = Fluent:CreateWindow({
+local UIConfig = {
+    Window = { BaseWidth = 700, BaseHeight = 468, MinScale = 0.45, MaxScale = 1.15, Corner = 18 },
+    Sidebar = { Width = 184, Corner = 14, TabHeight = 38, TabCorner = 10 },
+    Banner = { Corner = 18, MinHeight = 88, MaxHeight = 180 },
+    Section = { Corner = 14, PaddingX = 12, PaddingY = 12, Spacing = 8 },
+    Label = { Corner = 12, Height = 32, HeightSub = 48, HeightCenter = 40 },
+    Icon = { TabSize = 18, HeartSize = 14, QRSize = 14, CrownW = 20, CrownH = 16 },
+}
+
+local ComponentConfig = {
+    Colors = {
+        WindowBg        = Color3.fromRGB(13, 14, 19),
+        TopbarBg        = Color3.fromRGB(18, 20, 27),
+        CardBg          = Color3.fromRGB(22, 24, 32),
+        CardHover       = Color3.fromRGB(28, 31, 41),
+        CardActive      = Color3.fromRGB(33, 37, 50),
+        InputBg         = Color3.fromRGB(15, 16, 22),
+        DropdownBg      = Color3.fromRGB(17, 19, 26),
+
+        StrokeTop       = Color3.fromRGB(82, 92, 120),
+        StrokeBottom    = Color3.fromRGB(30, 33, 44),
+        StrokeAccent    = Color3.fromRGB(56, 189, 248),
+
+        Accent          = Color3.fromRGB(56, 189, 248),
+        AccentSecondary = Color3.fromRGB(129, 140, 248),
+        Success         = Color3.fromRGB(52, 211, 153),
+        SwitchOff       = Color3.fromRGB(46, 50, 66),
+        Knob            = Color3.fromRGB(255, 255, 255),
+
+        TextPrimary     = Color3.fromRGB(244, 246, 252),
+        TextSecondary   = Color3.fromRGB(148, 157, 178),
+        TextMuted       = Color3.fromRGB(106, 114, 134),
+    },
+    Layout = {
+        CornerRadius = 10,
+        RowHeight    = 46,
+        SliderHeight = 60,
+        ButtonHeight = 44,
+        LabelHeight  = 38,
+        PaddingX     = 14,
+        TweenSpeed   = 0.22,
+    },
+    Fonts = {
+        Bold   = Enum.Font.GothamBold,
+        Medium = Enum.Font.GothamMedium,
+        Normal = Enum.Font.Gotham,
+    }
+}
+
+local GlassIcons = {
+    ChevronDown = "rbxassetid://10709790948",
+    Check       = "rbxassetid://10709790644",
+    Play        = "rbxassetid://10734923549",
+    Search      = "rbxassetid://10734943674",
+}
+
+local IconGroups = {
+    ["rbxassetid://10723415903"] = { "info", "information", "thông tin", "about", "changelog", "update", "updates", "patch", "news", "cập nhật" },
+    ["rbxassetid://10723406988"] = { "help-circle", "help", "faq", "guide", "hướng dẫn", "trợ giúp", "hỏi đáp" },
+    ["rbxassetid://10723406885"] = { "heart", "donate", "ủng hộ", "support", "love", "tim", "charity", "sponsor", "thanks", "cảm ơn" },
+    ["rbxassetid://10709818626"] = { "crown", "credits", "credit", "author", "vip", "premium", "creator", "owner", "king", "rank", "chủ sở hữu", "tác giả" },
+    ["rbxassetid://10734888000"] = { "message-circle", "discord", "chat", "spam", "message", "global", "social", "community", "cộng đồng", "feedback" },
+    ["rbxassetid://10723407389"] = { "home", "main", "hub", "trang chủ", "chính", "general", "overview", "lobby", "menu", "start", "welcome" },
+    ["rbxassetid://10734964600"] = { "snowflake", "giáng sinh", "christmas", "xmas", "noel", "winter", "mùa đông", "snow", "ice", "tuyết", "băng", "frost" },
+    ["rbxassetid://10734975692"] = { "swords", "farm", "autofarm", "auto farm", "cày cấp", "grind", "combat", "fight", "chiến đấu", "melee", "auto đánh", "quái" },
+    ["rbxassetid://10734952273"] = { "shopping-bag", "shop", "store", "market", "cửa hàng", "mua sắm", "merchant", "auto buy", "stock", "mua" },
+    ["rbxassetid://10723396402"] = { "gift", "fruits", "fruit", "devil fruit", "trái ác quỷ", "codes", "code", "redeem", "reward", "rewards", "nhận thưởng", "quà" },
+    ["rbxassetid://10734909540"] = { "package", "gói", "bundle", "airdrop", "boss", "saber" },
+    ["rbxassetid://10734963400"] = { "sliders", "chỉ số", "stats", "stat", "status", "tính năng", "tuning", "adjust", "mức độ" },
+    ["rbxassetid://10747373176"] = { "user", "local", "localplayer", "local player", "player", "character", "nhân vật", "profile", "bản thân", "self" },
+    ["rbxassetid://10734886004"] = { "map-pin", "đảo", "island", "islands", "teleport", "teleports", "tp", "dịch chuyển", "waypoint", "location", "zone", "area", "spot", "vị trí" },
+    ["rbxassetid://10723346959"] = { "eye", "esp", "visual", "visuals", "hiển thị", "chams", "tracers", "wallhack", "nhìn xuyên", "highlight" },
+    ["rbxassetid://10734950309"] = { "settings", "setting", "cài đặt", "config", "configs", "options", "preset", "cấu hình" },
+    ["rbxassetid://10709813383"] = { "cpu", "performance", "chip", "hardware", "thông minh", "smart" },
+}
+
+local TabIcons, SortedKeys = {}, {}
+for assetId, tabNames in pairs(IconGroups) do
+    for _, name in ipairs(tabNames) do
+        local k = string.lower(name)
+        TabIcons[k] = assetId
+        table.insert(SortedKeys, k)
+    end
+end
+table.sort(SortedKeys, function(a, b) return #a > #b end)
+
+local function GetTabIconAsset(tabName, customIcon)
+    if customIcon == "none" then return nil end
+    if customIcon and customIcon ~= "" then
+        local c = tostring(customIcon)
+        if string.find(c, "rbxassetid://", 1, true) then return c end
+        return TabIcons[string.lower(c)] or "rbxassetid://10709797837"
+    end
+    local name = string.lower(tostring(tabName or ""))
+    if TabIcons[name] then return TabIcons[name] end
+    for _, key in ipairs(SortedKeys) do
+        if string.find(name, key, 1, true) then return TabIcons[key] end
+    end
+    return "rbxassetid://10709797837"
+end
+
+local function CreateTabIcon(parent, tabName, customIcon, color3)
+    local assetId = GetTabIconAsset(tabName, customIcon)
+    if not assetId then return function() end, false end
+    local img = Instance.new("ImageLabel")
+    img.Name = "TabIcon"
+    img.Size = UDim2.fromOffset(18, 18)
+    img.Position = UDim2.new(0, 10, 0.5, -9)
+    img.BackgroundTransparency = 1
+    img.BorderSizePixel = 0
+    img.Image = assetId
+    img.ImageColor3 = color3 or Theme.TextMain
+    img.ScaleType = Enum.ScaleType.Fit
+    img.ZIndex = 7
+    img.Parent = parent
+    return function(newCol)
+        if img and img.Parent then img.ImageColor3 = newCol end
+    end, true
+end
+
+local function NewInst(cls, props, parent)
+    local obj = Instance.new(cls)
+    for k, v in pairs(props) do obj[k] = v end
+    obj.Parent = parent
+    return obj
+end
+
+local function Round(parent, px)
+    return NewInst("UICorner", { CornerRadius = UDim.new(0, px or ComponentConfig.Layout.CornerRadius) }, parent)
+end
+
+local function Stroke(parent, color, thickness, transparency)
+    return NewInst("UIStroke", {
+        Color = color or Theme.StrokeSubtle,
+        Thickness = thickness or 1,
+        Transparency = transparency or 0.35,
+        ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    }, parent)
+end
+
+local function GlassStroke(obj, thick, trans)
+    local s = Instance.new("UIStroke")
+    s.Color = Color3.fromRGB(255, 255, 255)
+    s.Thickness = thick or 1
+    s.Transparency = trans or 0.72
+    s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    s.Parent = obj
+
+    local g = Instance.new("UIGradient")
+    g.Rotation = 90
+    g.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, ComponentConfig.Colors.StrokeTop),
+        ColorSequenceKeypoint.new(1, ComponentConfig.Colors.StrokeBottom)
+    })
+    g.Parent = s
+    return s, g
+end
+
+local function AccentGradient(obj, rot)
+    local g = Instance.new("UIGradient")
+    g.Rotation = rot or 0
+    g.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, ComponentConfig.Colors.Accent),
+        ColorSequenceKeypoint.new(1, ComponentConfig.Colors.AccentSecondary)
+    })
+    g.Parent = obj
+    return g
+end
+
+local function Tween(obj, props, duration, style)
+    local t = Services.TweenService:Create(
+        obj,
+        TweenInfo.new(duration or ComponentConfig.Layout.TweenSpeed, style or Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+        props
+    )
+    t:Play()
+    return t
+end
+
+local function Label(parent, props)
+    local base = {
+        BackgroundTransparency = 1,
+        TextColor3 = Theme.TextMain,
+        Font = Enum.Font.Gotham,
+        TextSize = 13,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        BorderSizePixel = 0
+    }
+    for k, v in pairs(props) do base[k] = v end
+    return NewInst("TextLabel", base, parent)
+end
+
+local function CopyToClipboard(text)
+    text = tostring(text or "")
+    if type(setclipboard) == "function" then return pcall(setclipboard, text)
+    elseif type(toclipboard) == "function" then return pcall(toclipboard, text)
+    elseif type(set_clipboard) == "function" then return pcall(set_clipboard, text) end
+    return false
+end
+
+local function SafeCall(fn, ...)
+    if type(fn) ~= "function" then return end
+    task.spawn(function(...)
+        local ok, err = pcall(fn, ...)
+        if not ok then warn("[NL HUB UI Callback Error]: " .. tostring(err)) end
+    end, ...)
+end
+
+-- Module Icon trang trí (Discord / Crown / MiniHeart / MiniQR)
+local Icons = {}
+
+function Icons.Discord(parent, color3)
+    local iconColor = color3 or Theme.TextMain
+    local holder = NewInst("Frame", {
+        Name = "DiscordIcon", Size = UDim2.fromOffset(20, 16),
+        Position = UDim2.new(0, 12, 0.5, -8),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 6
+    }, parent)
+    local body = NewInst("Frame", {
+        Size = UDim2.fromOffset(20, 14), Position = UDim2.fromOffset(0, 1),
+        BackgroundColor3 = iconColor, BorderSizePixel = 0, ZIndex = 7
+    }, holder)
+    Round(body, 6)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(4, 4), Position = UDim2.fromOffset(5, 5), BackgroundColor3 = Theme.Discord, BorderSizePixel = 0, ZIndex = 8 }, body), 4)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(4, 4), Position = UDim2.fromOffset(11, 5), BackgroundColor3 = Theme.Discord, BorderSizePixel = 0, ZIndex = 8 }, body), 4)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(5, 2.5), Position = UDim2.fromOffset(4, 13), Rotation = -10, BackgroundColor3 = iconColor, BorderSizePixel = 0, ZIndex = 7 }, holder), 2)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(5, 2.5), Position = UDim2.fromOffset(11, 13), Rotation = 10, BackgroundColor3 = iconColor, BorderSizePixel = 0, ZIndex = 7 }, holder), 2)
+    return holder
+end
+
+function Icons.Crown(parent, color3)
+    local c = color3 or Theme.Gold
+    local holder = NewInst("Frame", {
+        Name = "CrownIcon", Size = UDim2.fromOffset(UIConfig.Icon.CrownW, UIConfig.Icon.CrownH),
+        Position = UDim2.fromOffset(13, 8),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 7
+    }, parent)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(20, 4), Position = UDim2.fromOffset(0, 11), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 7 }, holder), 2)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(5, 6), Position = UDim2.fromOffset(1, 5), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 7 }, holder), 1)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(6, 9), Position = UDim2.fromOffset(7, 2), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 7 }, holder), 1)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(5, 6), Position = UDim2.fromOffset(14, 5), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 7 }, holder), 1)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(3, 3), Position = UDim2.fromOffset(2, 2.5), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 8 }, holder), 3)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(3, 3), Position = UDim2.fromOffset(8.5, -0.5), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 8 }, holder), 3)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(3, 3), Position = UDim2.fromOffset(15, 2.5), BackgroundColor3 = c, BorderSizePixel = 0, ZIndex = 8 }, holder), 3)
+    return holder
+end
+
+function Icons.MiniHeart(parent, pos, color3, transparency)
+    local c = color3 or Theme.AccentCyan
+    local t = transparency or 0
+    local holder = NewInst("Frame", {
+        Name = "MiniHeart", Size = UDim2.fromOffset(UIConfig.Icon.HeartSize, 13),
+        Position = pos, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 8
+    }, parent)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(6, 6), Position = UDim2.fromOffset(0, 1), BackgroundColor3 = c, BackgroundTransparency = t, BorderSizePixel = 0, ZIndex = 8 }, holder), 6)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(6, 6), Position = UDim2.fromOffset(8, 1), BackgroundColor3 = c, BackgroundTransparency = t, BorderSizePixel = 0, ZIndex = 8 }, holder), 6)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(9, 9), Position = UDim2.fromOffset(2.5, 5), Rotation = 45, BackgroundColor3 = c, BackgroundTransparency = t, BorderSizePixel = 0, ZIndex = 8 }, holder), 2)
+    return holder
+end
+
+-- ==========================================
+-- COMPONENTS (OBSIDIAN GLASS + BANNER/LABEL)
+-- ==========================================
+local Components = {}
+
+function Components.CreateSectionContainer(page, title, accentColor)
+    local cfg = UIConfig.Section
+    local box = NewInst("Frame", {
+        Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = Color3.fromRGB(16, 18, 25), BorderSizePixel = 0, ClipsDescendants = false, ZIndex = 5
+    }, page)
+    Round(box, cfg.Corner)
+    GlassStroke(box, 1, 0.72)
+    NewInst("UIPadding", {
+        PaddingTop = UDim.new(0, cfg.PaddingY), PaddingBottom = UDim.new(0, cfg.PaddingY),
+        PaddingLeft = UDim.new(0, cfg.PaddingX), PaddingRight = UDim.new(0, cfg.PaddingX)
+    }, box)
+    NewInst("UIListLayout", { Padding = UDim.new(0, cfg.Spacing), SortOrder = Enum.SortOrder.LayoutOrder }, box)
+    if title ~= nil and title ~= "" then
+        local Wrap = Instance.new("Frame")
+        Wrap.Size = UDim2.new(1, 0, 0, 26)
+        Wrap.BackgroundTransparency = 1
+        Wrap.ZIndex = 6
+        Wrap.Parent = box
+
+        local Bar = Instance.new("Frame")
+        Bar.Size = UDim2.fromOffset(3, 14)
+        Bar.Position = UDim2.new(0, 2, 0.5, -7)
+        Bar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        Bar.BorderSizePixel = 0
+        Bar.ZIndex = 7
+        Bar.Parent = Wrap
+        Round(Bar, 2)
+        AccentGradient(Bar, 90)
+
+        local Sec = Instance.new("TextLabel")
+        Sec.Size = UDim2.new(1, -16, 1, 0)
+        Sec.Position = UDim2.fromOffset(12, 0)
+        Sec.BackgroundTransparency = 1
+        Sec.Font = ComponentConfig.Fonts.Bold
+        Sec.TextSize = 13
+        Sec.TextColor3 = accentColor or ComponentConfig.Colors.TextPrimary
+        Sec.TextXAlignment = Enum.TextXAlignment.Left
+        Sec.Text = string.upper(tostring(title))
+        Sec.ZIndex = 7
+        Sec.Parent = Wrap
+    end
+    return box
+end
+
+function Components.CreateBanner(parentPage, opts)
+    local cornerPx = UIConfig.Banner.Corner
+    local mainRegion = NewInst("Frame", {
+        Name = "ThemesTabMain", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = Theme.BgCard, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5
+    }, parentPage)
+    Round(mainRegion, cornerPx)
+    Stroke(mainRegion, opts.AccentColor or Theme.AccentCyan, 1, 0.35)
+    NewInst("UISizeConstraint", {
+        MinSize = Vector2.new(0, UIConfig.Banner.MinHeight),
+        MaxSize = Vector2.new(9999, UIConfig.Banner.MaxHeight)
+    }, mainRegion)
+
+    local iconClip = NewInst("Frame", {
+        Name = "ThemesTabMainIconClip", Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0, 0),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 6
+    }, mainRegion)
+    Round(iconClip, cornerPx)
+
+    local shade = NewInst("Frame", {
+        Name = "ThemesTabMainShade", Size = UDim2.fromScale(1, 1), Position = UDim2.fromScale(0, 0),
+        BackgroundColor3 = Theme.BgDark, BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 7
+    }, iconClip)
+    Round(shade, cornerPx)
+    NewInst("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(10, 25, 48)),
+            ColorSequenceKeypoint.new(0.6, Color3.fromRGB(16, 36, 68)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(28, 64, 112))
+        }),
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.2),
+            NumberSequenceKeypoint.new(1, 0.5)
+        }),
+        Rotation = 0
+    }, shade)
+
+    if opts.Decorate then
+        Icons.MiniHeart(iconClip, UDim2.new(0.84, 0, 0.16, 0), Theme.Gold, 0.65)
+        Icons.MiniHeart(iconClip, UDim2.new(0.90, 0, 0.55, 0), Theme.AccentCyan, 0.8)
+        Icons.MiniHeart(iconClip, UDim2.new(0.74, 0, 0.62, 0), Theme.Gold, 0.85)
+    end
+
+    local textStack = NewInst("Frame", {
+        Name = "ThemesTabMainContent", Size = UDim2.new(1, -36, 0, 0), Position = UDim2.fromOffset(18, 12),
+        AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 8
+    }, mainRegion)
+    NewInst("UIPadding", { PaddingBottom = UDim.new(0, 14) }, textStack)
+    NewInst("UIListLayout", { Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder }, textStack)
+
+    Label(textStack, {
+        Text = string.upper(opts.Title or "DONATE"), Size = UDim2.new(1, 0, 0, 26),
+        Font = Enum.Font.GothamBlack, TextSize = 20, TextColor3 = opts.AccentColor or Theme.AccentCyan,
+        TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8
+    })
+    Label(textStack, {
+        Text = (opts.BrandTitle or "NL HUB") .. " • " .. (opts.BannerSub or "Donate & Credits"),
+        Size = UDim2.new(1, 0, 0, 17), Font = Enum.Font.GothamBold, TextSize = 12,
+        TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 8
+    })
+    local noteLbl = Label(textStack, {
+        Text = opts.BannerNote or "", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+        Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = Theme.TextSub, TextWrapped = true, ZIndex = 8
+    })
+    return mainRegion, noteLbl
+end
+
+function Components.CreateLabel(parent, o)
+    o = o or {}
+    local cfg = UIConfig.Label
+    local hasSub = o.Subtitle ~= nil and o.Subtitle ~= ""
+    local row = NewInst("Frame", {
+        Name = "LabelRow", Size = UDim2.new(1, 0, 0, hasSub and cfg.HeightSub or (o.Center and cfg.HeightCenter or cfg.Height)),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundColor3 = ComponentConfig.Colors.CardBg, BackgroundTransparency = o.Transparent == true and 1 or 0,
+        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 6
+    }, parent)
+    if o.Transparent ~= true then
+        Round(row, cfg.Corner)
+        Stroke(row, o.StrokeColor or Theme.StrokeSubtle, 1, 0.5)
+    end
+    local leftPad = 16
+    if o.Icon == "crown" then
+        Icons.Crown(row, o.IconColor or Theme.Gold)
+        leftPad = 42
+    end
+    local titleLbl, subLbl
+    if o.Center then
+        NewInst("UIPadding", { PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, row)
+        titleLbl = Label(row, {
+            Text = o.Title or "", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
+            Font = o.Bold == false and Enum.Font.GothamMedium or Enum.Font.GothamBold, TextSize = o.TextSize or 12,
+            TextColor3 = o.TextColor3 or Theme.TextSub, TextWrapped = true,
+            TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7
+        })
+    else
+        titleLbl = Label(row, {
+            Text = o.Title or "", Size = UDim2.new(1, -leftPad - 8, 0, 18), Position = UDim2.fromOffset(leftPad, hasSub and 9 or 7),
+            Font = o.Bold == false and Enum.Font.GothamMedium or Enum.Font.GothamBold, TextSize = o.TextSize or 13,
+            TextColor3 = o.TitleColor or o.TextColor3 or Theme.TextMain, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7
+        })
+        if hasSub then
+            subLbl = Label(row, {
+                Text = o.Subtitle, Size = UDim2.new(1, -leftPad - 8, 0, 16), Position = UDim2.fromOffset(leftPad, 28),
+                Font = Enum.Font.GothamMedium, TextSize = 10, TextColor3 = o.SubtitleColor or Theme.TextSub,
+                TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7
+            })
+        end
+    end
+    return {
+        Instance = row,
+        SetTitle = function(_, t) if titleLbl then titleLbl.Text = tostring(t) end end,
+        SetSubtitle = function(_, s) if subLbl then subLbl.Text = tostring(s) end end
+    }
+end
+
+function Components.CreateParagraph(parent, title, content, layoutOrder)
+    local Card = Instance.new("Frame")
+    Card.Size = UDim2.new(1, 0, 0, 0)
+    Card.AutomaticSize = Enum.AutomaticSize.Y
+    Card.BackgroundColor3 = ComponentConfig.Colors.CardBg
+    Card.BorderSizePixel = 0
+    Card.LayoutOrder = layoutOrder or 0
+    Card.ZIndex = 6
+    Card.Parent = parent
+    Round(Card)
+    GlassStroke(Card, 1, 0.72)
+
+    NewInst("UIPadding", {
+        PaddingTop = UDim.new(0, 10), PaddingBottom = UDim.new(0, 10),
+        PaddingLeft = UDim.new(0, 14), PaddingRight = UDim.new(0, 14)
+    }, Card)
+    NewInst("UIListLayout", { Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, Card)
+
+    local TitleLbl = Instance.new("TextLabel")
+    TitleLbl.Size = UDim2.new(1, 0, 0, 0)
+    TitleLbl.AutomaticSize = Enum.AutomaticSize.Y
+    TitleLbl.BackgroundTransparency = 1
+    TitleLbl.Font = ComponentConfig.Fonts.Bold
+    TitleLbl.TextSize = 13
+    TitleLbl.TextColor3 = ComponentConfig.Colors.Accent
+    TitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+    TitleLbl.TextWrapped = true
+    TitleLbl.Text = tostring(title or "")
+    TitleLbl.ZIndex = 7
+    TitleLbl.Parent = Card
+
+    local DescLbl = Instance.new("TextLabel")
+    DescLbl.Size = UDim2.new(1, 0, 0, 0)
+    DescLbl.AutomaticSize = Enum.AutomaticSize.Y
+    DescLbl.BackgroundTransparency = 1
+    DescLbl.Font = ComponentConfig.Fonts.Normal
+    DescLbl.TextSize = 12
+    DescLbl.TextColor3 = ComponentConfig.Colors.TextSecondary
+    DescLbl.TextXAlignment = Enum.TextXAlignment.Left
+    DescLbl.TextWrapped = true
+    DescLbl.Text = tostring(content or "")
+    DescLbl.ZIndex = 7
+    DescLbl.Parent = Card
+
+    return {
+        Instance = Card,
+        SetTitle = function(_, t) TitleLbl.Text = tostring(t or "") end,
+        SetDesc = function(_, d) DescLbl.Text = tostring(d or "") end,
+    }
+end
+
+function Components.CreateButton(parent, text, descOrBadge, callback, layoutOrder, trackConn)
+    local bind = trackConn or function(c) return c end
+    local hasDesc = descOrBadge and descOrBadge ~= ""
+
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, 0, 0, ComponentConfig.Layout.ButtonHeight)
+    Btn.BackgroundColor3 = ComponentConfig.Colors.CardBg
+    Btn.BorderSizePixel = 0
+    Btn.Text = ""
+    Btn.AutoButtonColor = false
+    Btn.LayoutOrder = layoutOrder or 0
+    Btn.ZIndex = 6
+    Btn.Parent = parent
+    Round(Btn)
+    local stroke = GlassStroke(Btn, 1, 0.7)
+
+    local TitleLbl = Instance.new("TextLabel")
+    TitleLbl.Size = UDim2.new(1, -104, 0, hasDesc and 18 or 24)
+    TitleLbl.Position = UDim2.fromOffset(ComponentConfig.Layout.PaddingX, hasDesc and 6 or 10)
+    TitleLbl.BackgroundTransparency = 1
+    TitleLbl.Font = ComponentConfig.Fonts.Medium
+    TitleLbl.TextSize = 13
+    TitleLbl.TextColor3 = ComponentConfig.Colors.TextPrimary
+    TitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+    TitleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+    TitleLbl.Text = tostring(text or "Button")
+    TitleLbl.ZIndex = 7
+    TitleLbl.Parent = Btn
+
+    if hasDesc then
+        local DescLbl = Instance.new("TextLabel")
+        DescLbl.Size = UDim2.new(1, -104, 0, 14)
+        DescLbl.Position = UDim2.fromOffset(ComponentConfig.Layout.PaddingX, 24)
+        DescLbl.BackgroundTransparency = 1
+        DescLbl.Font = ComponentConfig.Fonts.Normal
+        DescLbl.TextSize = 11
+        DescLbl.TextColor3 = ComponentConfig.Colors.TextMuted
+        DescLbl.TextXAlignment = Enum.TextXAlignment.Left
+        DescLbl.TextTruncate = Enum.TextTruncate.AtEnd
+        DescLbl.Text = tostring(descOrBadge)
+        DescLbl.ZIndex = 7
+        DescLbl.Parent = Btn
+    end
+
+    local Pill = Instance.new("Frame")
+    Pill.Size = UDim2.fromOffset(74, 26)
+    Pill.Position = UDim2.new(1, -86, 0.5, -13)
+    Pill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Pill.BorderSizePixel = 0
+    Pill.ZIndex = 7
+    Pill.Parent = Btn
+    Round(Pill, 7)
+    AccentGradient(Pill, 15)
+
+    local PillIcon = Instance.new("ImageLabel")
+    PillIcon.Size = UDim2.fromOffset(12, 12)
+    PillIcon.Position = UDim2.new(0, 10, 0.5, -6)
+    PillIcon.BackgroundTransparency = 1
+    PillIcon.Image = GlassIcons.Play
+    PillIcon.ImageColor3 = Color3.fromRGB(12, 15, 22)
+    PillIcon.ZIndex = 8
+    PillIcon.Parent = Pill
+
+    local PillTxt = Instance.new("TextLabel")
+    PillTxt.Size = UDim2.new(1, -24, 1, 0)
+    PillTxt.Position = UDim2.fromOffset(22, 0)
+    PillTxt.BackgroundTransparency = 1
+    PillTxt.Font = ComponentConfig.Fonts.Bold
+    PillTxt.TextSize = 11
+    PillTxt.TextColor3 = Color3.fromRGB(12, 15, 22)
+    PillTxt.Text = "Chạy"
+    PillTxt.ZIndex = 8
+    PillTxt.Parent = Pill
+
+    bind(Btn.MouseEnter:Connect(function()
+        Tween(Btn, { BackgroundColor3 = ComponentConfig.Colors.CardHover }, 0.18)
+        Tween(stroke, { Transparency = 0.45 }, 0.18)
+    end))
+    bind(Btn.MouseLeave:Connect(function()
+        Tween(Btn, { BackgroundColor3 = ComponentConfig.Colors.CardBg }, 0.18)
+        Tween(stroke, { Transparency = 0.7 }, 0.18)
+    end))
+    bind(Btn.MouseButton1Click:Connect(function()
+        Tween(Pill, { Size = UDim2.fromOffset(70, 24), Position = UDim2.new(1, -84, 0.5, -12) }, 0.08)
+        task.delay(0.11, function()
+            if Pill.Parent then
+                Tween(Pill, { Size = UDim2.fromOffset(74, 26), Position = UDim2.new(1, -86, 0.5, -13) }, 0.18)
+            end
+        end)
+        SafeCall(callback)
+    end))
+
+    return {
+        Instance = Btn,
+        SetBadge = function(_, b) PillTxt.Text = tostring(b or "Chạy") end
+    }
+end
+
+function Components.CreateToggle(parent, text, desc, defaultState, callback, layoutOrder, trackConn)
+    local bind = trackConn or function(c) return c end
+    local state = defaultState == true
+    local hasDesc = desc and desc ~= ""
+
+    local Card = Instance.new("TextButton")
+    Card.Size = UDim2.new(1, 0, 0, ComponentConfig.Layout.RowHeight)
+    Card.BackgroundColor3 = ComponentConfig.Colors.CardBg
+    Card.BorderSizePixel = 0
+    Card.Text = ""
+    Card.AutoButtonColor = false
+    Card.LayoutOrder = layoutOrder or 0
+    Card.ZIndex = 6
+    Card.Parent = parent
+    Round(Card)
+    local stroke = GlassStroke(Card, 1, 0.72)
+
+    local TitleLbl = Instance.new("TextLabel")
+    TitleLbl.Size = UDim2.new(1, -78, 0, hasDesc and 18 or 24)
+    TitleLbl.Position = UDim2.fromOffset(ComponentConfig.Layout.PaddingX, hasDesc and 6 or 11)
+    TitleLbl.BackgroundTransparency = 1
+    TitleLbl.Font = ComponentConfig.Fonts.Medium
+    TitleLbl.TextSize = 13
+    TitleLbl.TextColor3 = ComponentConfig.Colors.TextPrimary
+    TitleLbl.TextXAlignment = Enum.TextXAlignment.Left
+    TitleLbl.TextTruncate = Enum.TextTruncate.AtEnd
+    TitleLbl.Text = tostring(text or "Toggle")
+    TitleLbl.ZIndex = 7
+    TitleLbl.Parent = Card
+
+    if hasDesc then
+        local DescLbl = Instance.new("TextLabel")
+        DescLbl.Size = UDim2.new(1, -78, 0, 14)
+        DescLbl.Position = UDim2.fromOffset(ComponentConfig.Layout.PaddingX, 25)
+        DescLbl.BackgroundTransparency = 1
+        DescLbl.Font = ComponentConfig.Fonts.Normal
+        DescLbl.TextSize = 11
+        DescLbl.TextColor3 = ComponentConfig.Colors.TextMuted
+        DescLbl.TextXAlignment = Enum.TextXAlignment.Left
+        DescLbl.TextTruncate = Enum.TextTruncate.AtEnd
+        DescLbl.Text = tostring(desc)
+        DescLbl.ZIndex = 7
+        DescLbl.Parent = Card
+    end
+
+    local Switch = Instance.new("Frame")
+    Switch.Size = UDim2.fromOffset(44, 22)
+    Switch.Position = UDim2.new(1, -58, 0.5, -11)
+    Switch.BackgroundColor3 = state and Color3.fromRGB(255, 255, 255) or ComponentConfig.Colors.SwitchOff
+    Switch.BorderSizePixel = 0
+    Switch.ZIndex = 7
+    Switch.Parent = Card
+    Round(Switch, 11)
+
+    local SwitchGrad = AccentGradient(Switch, 0)
+    SwitchGrad.Enabled = state
+
+    local Knob = Instance.new("Frame")
+    Knob.Size = UDim2.fromOffset(16, 16)
+    Knob.Position = state and UDim2.fromOffset(25, 3) or UDim2.fromOffset(3, 3)
+    Knob.BackgroundColor3 = ComponentConfig.Colors.Knob
+    Knob.BorderSizePixel = 0
+    Knob.ZIndex = 8
+    Knob.Parent = Switch
+    Round(Knob, 8)
+
+    local function SetState(val, fireCallback)
+        state = val == true
+        SwitchGrad.Enabled = state
+        Tween(Switch, { BackgroundColor3 = state and Color3.fromRGB(255, 255, 255) or ComponentConfig.Colors.SwitchOff }, 0.2)
+        Tween(Knob, { Position = state and UDim2.fromOffset(25, 3) or UDim2.fromOffset(3, 3) }, 0.22, Enum.EasingStyle.Back)
+        if fireCallback then SafeCall(callback, state) end
+    end
+
+    bind(Card.MouseEnter:Connect(function()
+        Tween(Card, { BackgroundColor3 = ComponentConfig.Colors.CardHover }, 0.16)
+        Tween(stroke, { Transparency = 0.48 }, 0.16)
+    end))
+    bind(Card.MouseLeave:Connect(function()
+        Tween(Card, { BackgroundColor3 = ComponentConfig.Colors.CardBg }, 0.16)
+        Tween(stroke, { Transparency = 0.72 }, 0.16)
+    end))
+    bind(Card.MouseButton1Click:Connect(function()
+        SetState(not state, true)
+    end))
+
+    return {
+        Instance = Card,
+        SetState = function(_, v, fire) SetState(v, fire ~= false) end,
+        SetValue = function(_, v) SetState(v, false) end,
+        GetState = function() return state end
+    }
+end
+
+function Components.CreateDropdown(parent, text, options, defaultVal, multi, callback, layoutOrder, trackConn)
+    local bind = trackConn or function(c) return c end
+    options = options or {}
+    local isMulti = multi == true
+    local open = false
+    local filterText = ""
+    local selectedSingle = defaultVal or options[1] or "Chưa chọn"
+    local selectedMulti = {}
+    if isMulti and type(defaultVal) == "table" then
+        for _, v in ipairs(defaultVal) do selectedMulti[v] = true end
+    end
+
+    local Holder = Instance.new("Frame")
+    Holder.Name = "LuxuryDropdown"
+    Holder.Size = UDim2.new(1, 0, 0, ComponentConfig.Layout.RowHeight)
+    Holder.BackgroundTransparency = 1
+    Holder.ClipsDescendants = true
+    Holder.LayoutOrder = layoutOrder or 0
+    Holder.ZIndex = 6
+    Holder.Parent = parent
+
+    local Header = Instance.new("TextButton")
+    Header.Size = UDim2.new(1, 0, 0, ComponentConfig.Layout.RowHeight)
+    Header.BackgroundColor3 = ComponentConfig.Colors.CardBg
+    Header.BorderSizePixel = 0
+    Header.Text = ""
+    Header.AutoButtonColor = false
+    Header.ZIndex = 7
+    Header.Parent = Holder
+    Round(Header)
+    local hStroke = GlassStroke(Header, 1, 0.72)
+
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(0.42, 0, 1, 0)
+    Lbl.Position = UDim2.fromOffset(ComponentConfig.Layout.PaddingX, 0)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Font = ComponentConfig.Fonts.Medium
+    Lbl.TextSize = 13
+    Lbl.TextColor3 = ComponentConfig.Colors.TextPrimary
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.TextTruncate = Enum.TextTruncate.AtEnd
+    Lbl.Text = tostring(text or "Chọn")
+    Lbl.ZIndex = 8
+    Lbl.Parent = Header
+
+    local SelPill = Instance.new("Frame")
+    SelPill.Size = UDim2.new(0.50, 0, 0, 28)
+    SelPill.Position = UDim2.new(0.47, 0, 0.5, -14)
+    SelPill.BackgroundColor3 = ComponentConfig.Colors.InputBg
+    SelPill.BorderSizePixel = 0
+    SelPill.ZIndex = 8
+    SelPill.Parent = Header
+    Round(SelPill, 8)
+    local pillStroke = Instance.new("UIStroke")
+    pillStroke.Color = ComponentConfig.Colors.StrokeTop
+    pillStroke.Thickness = 1
+    pillStroke.Transparency = 0.74
+    pillStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    pillStroke.Parent = SelPill
+
+    local SelLbl = Instance.new("TextLabel")
+    SelLbl.Size = UDim2.new(1, -30, 1, 0)
+    SelLbl.Position = UDim2.fromOffset(10, 0)
+    SelLbl.BackgroundTransparency = 1
+    SelLbl.Font = ComponentConfig.Fonts.Medium
+    SelLbl.TextSize = 12
+    SelLbl.TextColor3 = ComponentConfig.Colors.TextPrimary
+    SelLbl.TextXAlignment = Enum.TextXAlignment.Left
+    SelLbl.TextTruncate = Enum.TextTruncate.AtEnd
+    SelLbl.ZIndex = 9
+    SelLbl.Parent = SelPill
+
+    local Arrow = Instance.new("ImageLabel")
+    Arrow.Size = UDim2.fromOffset(14, 14)
+    Arrow.Position = UDim2.new(1, -22, 0.5, -7)
+    Arrow.BackgroundTransparency = 1
+    Arrow.Image = GlassIcons.ChevronDown
+    Arrow.ImageColor3 = ComponentConfig.Colors.Accent
+    Arrow.ZIndex = 9
+    Arrow.Parent = SelPill
+
+    local Drawer = Instance.new("Frame")
+    Drawer.Position = UDim2.fromOffset(0, ComponentConfig.Layout.RowHeight + 6)
+    Drawer.Size = UDim2.new(1, 0, 0, 160)
+    Drawer.BackgroundColor3 = ComponentConfig.Colors.DropdownBg
+    Drawer.BorderSizePixel = 0
+    Drawer.ZIndex = 7
+    Drawer.Parent = Holder
+    Round(Drawer, 10)
+    local dStroke = GlassStroke(Drawer, 1, 0.65)
+
+    local SearchBoxWrap = Instance.new("Frame")
+    SearchBoxWrap.Size = UDim2.new(1, -12, 0, 30)
+    SearchBoxWrap.Position = UDim2.fromOffset(6, 6)
+    SearchBoxWrap.BackgroundColor3 = ComponentConfig.Colors.InputBg
+    SearchBoxWrap.BorderSizePixel = 0
+    SearchBoxWrap.ZIndex = 8
+    SearchBoxWrap.Parent = Drawer
+    Round(SearchBoxWrap, 7)
+    GlassStroke(SearchBoxWrap, 1, 0.78)
+
+    local SearchIcon = Instance.new("ImageLabel")
+    SearchIcon.Size = UDim2.fromOffset(13, 13)
+    SearchIcon.Position = UDim2.new(0, 10, 0.5, -6)
+    SearchIcon.BackgroundTransparency = 1
+    SearchIcon.Image = GlassIcons.Search
+    SearchIcon.ImageColor3 = ComponentConfig.Colors.TextMuted
+    SearchIcon.ZIndex = 9
+    SearchIcon.Parent = SearchBoxWrap
+
+    local SearchBox = Instance.new("TextBox")
+    SearchBox.Size = UDim2.new(1, -34, 1, 0)
+    SearchBox.Position = UDim2.fromOffset(28, 0)
+    SearchBox.BackgroundTransparency = 1
+    SearchBox.Font = ComponentConfig.Fonts.Normal
+    SearchBox.TextSize = 12
+    SearchBox.TextColor3 = ComponentConfig.Colors.TextPrimary
+    SearchBox.PlaceholderColor3 = ComponentConfig.Colors.TextMuted
+    SearchBox.PlaceholderText = "Tìm kiếm..."
+    SearchBox.Text = ""
+    SearchBox.ClearTextOnFocus = false
+    SearchBox.ZIndex = 9
+    SearchBox.Parent = SearchBoxWrap
+
+    local ItemsScroll = Instance.new("ScrollingFrame")
+    ItemsScroll.Position = UDim2.fromOffset(6, 42)
+    ItemsScroll.Size = UDim2.new(1, -12, 0, 100)
+    ItemsScroll.BackgroundTransparency = 1
+    ItemsScroll.BorderSizePixel = 0
+    ItemsScroll.ScrollBarThickness = 2
+    ItemsScroll.ScrollBarImageColor3 = ComponentConfig.Colors.Accent
+    ItemsScroll.CanvasSize = UDim2.fromOffset(0, 0)
+    ItemsScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    ItemsScroll.ZIndex = 8
+    ItemsScroll.Parent = Drawer
+
+    local ListLayout = Instance.new("UIListLayout")
+    ListLayout.Padding = UDim.new(0, 4)
+    ListLayout.Parent = ItemsScroll
+
+    local currentDrawerH = 148
+
+    local function UpdateDisplay()
+        if isMulti then
+            local list = {}
+            for _, opt in ipairs(options) do
+                if selectedMulti[opt] then table.insert(list, tostring(opt)) end
+            end
+            SelLbl.Text = #list > 0 and (tostring(#list) .. " mục • " .. table.concat(list, ", ")) or "Chưa chọn"
+            SelLbl.TextColor3 = #list > 0 and ComponentConfig.Colors.TextPrimary or ComponentConfig.Colors.TextMuted
+        else
+            SelLbl.Text = tostring(selectedSingle)
+            SelLbl.TextColor3 = ComponentConfig.Colors.TextPrimary
+        end
+    end
+
+    local function RebuildOptions(newOpts)
+        options = newOpts or options
+        for _, child in ipairs(ItemsScroll:GetChildren()) do
+            if child:IsA("TextButton") then child:Destroy() end
+        end
+
+        local q = string.lower(filterText)
+        local visibleCount = 0
+
+        for _, opt in ipairs(options) do
+            if q == "" or string.find(string.lower(tostring(opt)), q, 1, true) then
+                visibleCount += 1
+                local isSel = isMulti and selectedMulti[opt] or (selectedSingle == opt)
+
+                local OptBtn = Instance.new("TextButton")
+                OptBtn.Size = UDim2.new(1, -2, 0, 32)
+                OptBtn.BackgroundColor3 = isSel and ComponentConfig.Colors.CardActive or ComponentConfig.Colors.CardBg
+                OptBtn.BackgroundTransparency = isSel and 0.1 or 0.45
+                OptBtn.BorderSizePixel = 0
+                OptBtn.Text = ""
+                OptBtn.AutoButtonColor = false
+                OptBtn.ZIndex = 9
+                OptBtn.Parent = ItemsScroll
+                Round(OptBtn, 8)
+
+                local LeftBar = Instance.new("Frame")
+                LeftBar.Size = UDim2.fromOffset(3, isSel and 16 or 0)
+                LeftBar.Position = UDim2.new(0, 4, 0.5, isSel and -8 or 0)
+                LeftBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                LeftBar.BorderSizePixel = 0
+                LeftBar.Visible = isSel
+                LeftBar.ZIndex = 10
+                LeftBar.Parent = OptBtn
+                Round(LeftBar, 2)
+                AccentGradient(LeftBar, 90)
+
+                local OptTxt = Instance.new("TextLabel")
+                OptTxt.Size = UDim2.new(1, -46, 1, 0)
+                OptTxt.Position = UDim2.fromOffset(isSel and 14 or 10, 0)
+                OptTxt.BackgroundTransparency = 1
+                OptTxt.Font = isSel and ComponentConfig.Fonts.Bold or ComponentConfig.Fonts.Normal
+                OptTxt.TextSize = 12
+                OptTxt.TextColor3 = isSel and ComponentConfig.Colors.TextPrimary or ComponentConfig.Colors.TextSecondary
+                OptTxt.TextXAlignment = Enum.TextXAlignment.Left
+                OptTxt.TextTruncate = Enum.TextTruncate.AtEnd
+                OptTxt.Text = tostring(opt)
+                OptTxt.ZIndex = 10
+                OptTxt.Parent = OptBtn
+
+                local CheckBox = Instance.new("Frame")
+                CheckBox.Size = UDim2.fromOffset(18, 18)
+                CheckBox.Position = UDim2.new(1, -26, 0.5, -9)
+                CheckBox.BackgroundColor3 = isSel and Color3.fromRGB(255, 255, 255) or ComponentConfig.Colors.InputBg
+                CheckBox.BorderSizePixel = 0
+                CheckBox.ZIndex = 10
+                CheckBox.Parent = OptBtn
+                Round(CheckBox, 5)
+                if isSel then
+                    AccentGradient(CheckBox, 45)
+                    local CheckImg = Instance.new("ImageLabel")
+                    CheckImg.Size = UDim2.fromOffset(11, 11)
+                    CheckImg.Position = UDim2.new(0.5, -5, 0.5, -5)
+                    CheckImg.BackgroundTransparency = 1
+                    CheckImg.Image = GlassIcons.Check
+                    CheckImg.ImageColor3 = Color3.fromRGB(12, 15, 22)
+                    CheckImg.ZIndex = 11
+                    CheckImg.Parent = CheckBox
+                else
+                    GlassStroke(CheckBox, 1, 0.72)
+                end
+
+                bind(OptBtn.MouseEnter:Connect(function()
+                    if not isSel then
+                        Tween(OptBtn, { BackgroundColor3 = ComponentConfig.Colors.CardHover, BackgroundTransparency = 0.15 }, 0.12)
+                    end
+                end))
+                bind(OptBtn.MouseLeave:Connect(function()
+                    if not isSel then
+                        Tween(OptBtn, { BackgroundColor3 = ComponentConfig.Colors.CardBg, BackgroundTransparency = 0.45 }, 0.12)
+                    end
+                end))
+                bind(OptBtn.MouseButton1Click:Connect(function()
+                    if isMulti then
+                        selectedMulti[opt] = not selectedMulti[opt]
+                        RebuildOptions()
+                        UpdateDisplay()
+                        local out = {}
+                        for _, o in ipairs(options) do
+                            if selectedMulti[o] then table.insert(out, o) end
+                        end
+                        SafeCall(callback, out)
+                    else
+                        selectedSingle = opt
+                        open = false
+                        RebuildOptions()
+                        UpdateDisplay()
+                        Tween(Arrow, { Rotation = 0 }, 0.2)
+                        Tween(pillStroke, { Color = ComponentConfig.Colors.StrokeTop, Transparency = 0.74 }, 0.2)
+                        Tween(Holder, { Size = UDim2.new(1, 0, 0, ComponentConfig.Layout.RowHeight) }, 0.22)
+                        SafeCall(callback, selectedSingle)
+                    end
+                end))
+            end
+        end
+
+        local listH = math.clamp(visibleCount * 36 - 4, 32, 140)
+        ItemsScroll.Size = UDim2.new(1, -12, 0, listH)
+        currentDrawerH = 48 + listH
+        Drawer.Size = UDim2.new(1, 0, 0, currentDrawerH)
+        if open then
+            Tween(Holder, { Size = UDim2.new(1, 0, 0, ComponentConfig.Layout.RowHeight + 6 + currentDrawerH) }, 0.2)
+        end
+    end
+
+    bind(SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+        filterText = SearchBox.Text
+        RebuildOptions()
+    end))
+
+    UpdateDisplay()
+    RebuildOptions()
+
+    bind(Header.MouseEnter:Connect(function()
+        Tween(Header, { BackgroundColor3 = ComponentConfig.Colors.CardHover }, 0.16)
+        Tween(hStroke, { Transparency = 0.48 }, 0.16)
+    end))
+    bind(Header.MouseLeave:Connect(function()
+        Tween(Header, { BackgroundColor3 = ComponentConfig.Colors.CardBg }, 0.16)
+        Tween(hStroke, { Transparency = 0.72 }, 0.16)
+    end))
+    bind(Header.MouseButton1Click:Connect(function()
+        open = not open
+        Tween(Arrow, { Rotation = open and 180 or 0 }, 0.22)
+        Tween(pillStroke, {
+            Color = open and ComponentConfig.Colors.StrokeAccent or ComponentConfig.Colors.StrokeTop,
+            Transparency = open and 0.2 or 0.74
+        }, 0.2)
+        Tween(dStroke, { Transparency = open and 0.45 or 0.65 }, 0.2)
+        local targetH = open and (ComponentConfig.Layout.RowHeight + 6 + currentDrawerH) or ComponentConfig.Layout.RowHeight
+        Tween(Holder, { Size = UDim2.new(1, 0, 0, targetH) }, 0.25)
+    end))
+
+    local function RefreshList(_, newOpts)
+        selectedSingle = newOpts and newOpts[1] or selectedSingle
+        RebuildOptions(newOpts)
+        UpdateDisplay()
+    end
+
+    return {
+        Instance = Holder,
+        Refresh = RefreshList,
+        SetValues = RefreshList,
+        SetValue = function(_, v)
+            selectedSingle = v
+            RebuildOptions()
+            UpdateDisplay()
+        end,
+        Get = function()
+            if isMulti then
+                local out = {}
+                for _, o in ipairs(options) do
+                    if selectedMulti[o] then table.insert(out, o) end
+                end
+                return out
+            end
+            return selectedSingle
+        end
+    }
+end
+
+function Components.CreateSlider(parent, text, minVal, maxVal, defaultVal, decimals, callback, layoutOrder, trackConn)
+    local bind = trackConn or function(c) return c end
+    minVal = minVal or 0
+    maxVal = maxVal or 100
+    decimals = decimals or 0
+    local val = math.clamp(defaultVal or minVal, minVal, maxVal)
+
+    local Card = Instance.new("Frame")
+    Card.Size = UDim2.new(1, 0, 0, ComponentConfig.Layout.SliderHeight)
+    Card.BackgroundColor3 = ComponentConfig.Colors.CardBg
+    Card.BorderSizePixel = 0
+    Card.LayoutOrder = layoutOrder or 0
+    Card.ZIndex = 6
+    Card.Parent = parent
+    Round(Card)
+    GlassStroke(Card, 1, 0.72)
+
+    local Lbl = Instance.new("TextLabel")
+    Lbl.Size = UDim2.new(1, -90, 0, 24)
+    Lbl.Position = UDim2.fromOffset(ComponentConfig.Layout.PaddingX, 7)
+    Lbl.BackgroundTransparency = 1
+    Lbl.Font = ComponentConfig.Fonts.Medium
+    Lbl.TextSize = 13
+    Lbl.TextColor3 = ComponentConfig.Colors.TextPrimary
+    Lbl.TextXAlignment = Enum.TextXAlignment.Left
+    Lbl.Text = tostring(text or "Slider")
+    Lbl.ZIndex = 7
+    Lbl.Parent = Card
+
+    local ValBadge = Instance.new("Frame")
+    ValBadge.Size = UDim2.fromOffset(58, 20)
+    ValBadge.Position = UDim2.new(1, -72, 0, 9)
+    ValBadge.BackgroundColor3 = ComponentConfig.Colors.InputBg
+    ValBadge.BorderSizePixel = 0
+    ValBadge.ZIndex = 7
+    ValBadge.Parent = Card
+    Round(ValBadge, 6)
+    GlassStroke(ValBadge, 1, 0.75)
+
+    local ValLbl = Instance.new("TextLabel")
+    ValLbl.Size = UDim2.fromScale(1, 1)
+    ValLbl.BackgroundTransparency = 1
+    ValLbl.Font = ComponentConfig.Fonts.Bold
+    ValLbl.TextSize = 11
+    ValLbl.TextColor3 = ComponentConfig.Colors.Accent
+    ValLbl.ZIndex = 8
+    ValLbl.Parent = ValBadge
+
+    local Bar = Instance.new("Frame")
+    Bar.Size = UDim2.new(1, -(ComponentConfig.Layout.PaddingX * 2), 0, 5)
+    Bar.Position = UDim2.fromOffset(ComponentConfig.Layout.PaddingX, 42)
+    Bar.BackgroundColor3 = ComponentConfig.Colors.InputBg
+    Bar.BorderSizePixel = 0
+    Bar.ZIndex = 7
+    Bar.Parent = Card
+    Round(Bar, 3)
+
+    local Fill = Instance.new("Frame")
+    Fill.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    Fill.BorderSizePixel = 0
+    Fill.ZIndex = 8
+    Fill.Parent = Bar
+    Round(Fill, 3)
+    AccentGradient(Fill, 0)
+
+    local Thumb = Instance.new("Frame")
+    Thumb.Size = UDim2.fromOffset(13, 13)
+    Thumb.AnchorPoint = Vector2.new(0.5, 0.5)
+    Thumb.Position = UDim2.new(1, 0, 0.5, 0)
+    Thumb.BackgroundColor3 = ComponentConfig.Colors.Knob
+    Thumb.BorderSizePixel = 0
+    Thumb.ZIndex = 9
+    Thumb.Parent = Fill
+    Round(Thumb, 7)
+
+    local function UpdateVal(newV, fire)
+        local mult = 10 ^ decimals
+        val = math.round(math.clamp(newV, minVal, maxVal) * mult) / mult
+        ValLbl.Text = string.format("%." .. decimals .. "f", val)
+        local ratio = (val - minVal) / math.max(maxVal - minVal, 1e-6)
+        Fill.Size = UDim2.new(ratio, 0, 1, 0)
+        if fire then SafeCall(callback, val) end
+    end
+    UpdateVal(val, false)
+
+    local sliding = false
+    local function SlideFromInput(inp)
+        local rel = math.clamp((inp.Position.X - Bar.AbsolutePosition.X) / math.max(Bar.AbsoluteSize.X, 1), 0, 1)
+        UpdateVal(minVal + (maxVal - minVal) * rel, true)
+    end
+
+    bind(Bar.InputBegan:Connect(function(inp)
+        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+            sliding = true
+            Tween(Thumb, { Size = UDim2.fromOffset(16, 16) }, 0.12)
+            SlideFromInput(inp)
+        end
+    end))
+    bind(Services.UserInputService.InputChanged:Connect(function(inp)
+        if sliding and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
+            SlideFromInput(inp)
+        end
+    end))
+    bind(Services.UserInputService.InputEnded:Connect(function(inp)
+        if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+            sliding = false
+            Tween(Thumb, { Size = UDim2.fromOffset(13, 13) }, 0.14)
+        end
+    end))
+
+    return {
+        Instance = Card,
+        SetValue = function(_, v, fire) UpdateVal(v, fire == true) end,
+        GetValue = function() return val end
+    }
+end
+
+-- ==========================================
+-- LIBRARY: CreateWindow (NHATCO v4.2 + Đóng/Mở tất cả UI)
+-- ==========================================
+local Library = {}
+
+function Library:CreateWindow(opts)
+    opts = opts or {}
+    local GuiParent = GetGuiParent()
+    local brandTitle = opts.Title or "NL HUB"
+    local brandSub = opts.SubTitle or "Sea 1 • Smart Edition"
+    local baseHeaderDesc = opts.HeaderDesc or "Obsidian Glass • Thu phóng & thu nhỏ mượt"
+    local bannerSub = opts.BannerSub or "Donate & Credits"
+    local bannerNote = opts.BannerNote or "Cảm ơn bạn đã sử dụng NL HUB! Mọi sự ủng hộ giúp nhóm tiếp tục cập nhật."
+    local footerLeft = opts.FooterLeft or "NL HUB • NHATCO UI v4.2"
+    local showFooterPlaceId = opts.ShowFooterPlaceId == true
+    local discordLink = opts.DiscordLink or Constants.DISCORD_LINK
+    local accentColor = opts.TitleAccentColor or Theme.AccentCyan
+    local toggleKey = opts.ToggleKey or Enum.KeyCode.LeftControl
+    local minScale = tonumber(opts.MinScale) or UIConfig.Window.MinScale
+    local maxScale = tonumber(opts.MaxScale) or UIConfig.Window.MaxScale
+    local manualScale = tonumber(opts.DefaultScale)
+
+    local connections = {}
+    local function LocalTrackConn(conn)
+        if conn then table.insert(connections, conn) end
+        return conn
+    end
+    local function CleanupAll()
+        for _, conn in ipairs(connections) do
+            if conn and conn.Connected then conn:Disconnect() end
+        end
+        table.clear(connections)
+    end
+
+    local ScreenGui = NewInst("ScreenGui", { Name = "NHATCO_MENU_LIBRARY_UI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 180 }, GuiParent)
+    LocalTrackConn(ScreenGui.Destroying:Connect(CleanupAll))
+
+    local BASE_W, BASE_H = UIConfig.Window.BaseWidth, UIConfig.Window.BaseHeight
+    local SIDEBAR_W = UIConfig.Sidebar.Width
+    local isClosed, isMinimized = false, false
+
+    local MainFrame = NewInst("Frame", { Name = "MainFrame", Size = UDim2.fromOffset(BASE_W, BASE_H), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Theme.BgDark, BorderSizePixel = 0, ClipsDescendants = true }, ScreenGui)
+    Round(MainFrame, UIConfig.Window.Corner); Stroke(MainFrame, Theme.StrokeSubtle, 1.2, 0.25)
+    local MainScale = NewInst("UIScale", { Scale = 1 }, MainFrame)
+
+    local function ComputeScale()
+        if manualScale then return math.clamp(manualScale, minScale, maxScale) end
+        local cam = workspace.CurrentCamera
+        if not cam then return 1 end
+        local vp = cam.ViewportSize
+        if vp.X <= 0 or vp.Y <= 0 then return 1 end
+        return math.clamp(math.min(1.0, (vp.X - 24) / BASE_W, (vp.Y - 24) / BASE_H), minScale, maxScale)
+    end
+    local scaleQueued = false
+    local function ApplyScale()
+        scaleQueued = false
+        if isClosed or not MainScale.Parent then return end
+        local target = ComputeScale()
+        if math.abs(MainScale.Scale - target) > 0.002 then MainScale.Scale = target end
+    end
+    local function QueueScale()
+        if isClosed or scaleQueued then return end
+        scaleQueued = true
+        task.defer(ApplyScale)
+    end
+    ApplyScale()
+    if workspace.CurrentCamera then
+        LocalTrackConn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(QueueScale))
+    end
+
+    local MiniBar = NewInst("Frame", { Name = "MiniBar", Size = UDim2.fromOffset(240, 42), Position = UDim2.new(0.5, -120, 0, 18), BackgroundColor3 = Theme.BgSidebar, BorderSizePixel = 0, Visible = false, ClipsDescendants = true, ZIndex = 30 }, ScreenGui)
+    Round(MiniBar, 12); Stroke(MiniBar, accentColor, 1, 0.35)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(13, 17), BackgroundColor3 = accentColor, BorderSizePixel = 0, ZIndex = 31 }, MiniBar), 8)
+    Label(MiniBar, { Text = string.upper(brandTitle) .. " • OPEN MENU", Size = UDim2.new(1, -72, 1, 0), Position = UDim2.fromOffset(28, 0), Font = Enum.Font.GothamBold, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 31 })
+    local ExpandBtn = NewInst("TextButton", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -35, 0.5, -14), BackgroundColor3 = Theme.AccentBlue, Text = "+", TextColor3 = Theme.TextMain, Font = Enum.Font.GothamBold, TextSize = 16, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 32 }, MiniBar)
+    Round(ExpandBtn, 8)
+
+    local Sidebar = NewInst("Frame", { Name = "Sidebar", Size = UDim2.new(0, SIDEBAR_W, 1, -38), Position = UDim2.fromOffset(7, 7), BackgroundColor3 = Theme.BgSidebar, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3 }, MainFrame)
+    Round(Sidebar, UIConfig.Sidebar.Corner); Stroke(Sidebar, Theme.StrokeSubtle, 1, 0.45)
+    Label(Sidebar, { Text = string.upper(brandTitle), Size = UDim2.new(1, -24, 0, 28), Position = UDim2.fromOffset(14, 14), Font = Enum.Font.GothamBlack, TextSize = 20, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5 })
+    Label(Sidebar, { Text = brandSub, Size = UDim2.new(1, -24, 0, 16), Position = UDim2.fromOffset(14, 42), Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = Theme.TextSub, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5 })
+
+    local TabList = NewInst("ScrollingFrame", { Name = "TabList", Size = UDim2.new(1, -14, 1, -196), Position = UDim2.fromOffset(7, 68), BackgroundTransparency = 1, ScrollBarThickness = 2, ScrollBarImageColor3 = accentColor, CanvasSize = UDim2.fromOffset(0, 0), AutomaticCanvasSize = Enum.AutomaticSize.Y, BorderSizePixel = 0, ZIndex = 5 }, Sidebar)
+    NewInst("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, TabList)
+
+    local PlayerCard = NewInst("Frame", { Name = "PlayerCard", Size = UDim2.new(1, -16, 0, 68), Position = UDim2.new(0, 8, 1, -120), BackgroundColor3 = Theme.BgCard, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5 }, Sidebar)
+    Round(PlayerCard, 12); Stroke(PlayerCard, Theme.StrokeSubtle, 1, 0.4)
+    local StatusLbl = Label(PlayerCard, { Text = "• Status: Ready", Size = UDim2.new(1, -16, 0, 18), Position = UDim2.fromOffset(10, 6), Font = Enum.Font.GothamBold, TextSize = 11, TextColor3 = Theme.Green, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6 })
+    local PlayerLbl = Label(PlayerCard, { Text = "Player: " .. LocalPlayer.Name, Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(10, 25), Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = Theme.TextSub, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6 })
+    local MenuLbl = Label(PlayerCard, { Text = "Menu: Active", Size = UDim2.new(1, -16, 0, 16), Position = UDim2.fromOffset(10, 43), Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = Theme.TextSub, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6 })
+
+    local DiscordBtn = NewInst("TextButton", { Name = "DiscordBtn", Size = UDim2.new(1, -16, 0, 34), Position = UDim2.new(0, 8, 1, -44), BackgroundColor3 = Theme.Discord, Text = "", AutoButtonColor = false, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 5 }, Sidebar)
+    Round(DiscordBtn, 12)
+    Icons.Discord(DiscordBtn, Theme.TextMain)
+    local DiscordLbl = Label(DiscordBtn, { Text = "Join Discord", Size = UDim2.new(1, -50, 1, 0), Position = UDim2.fromOffset(40, 0), Font = Enum.Font.GothamBold, TextSize = 12, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 6 })
+    DiscordBtn.MouseEnter:Connect(function() Services.TweenService:Create(DiscordBtn, TweenInfo.new(0.14), { BackgroundColor3 = Theme.DiscordHover }):Play() end)
+    DiscordBtn.MouseLeave:Connect(function() Services.TweenService:Create(DiscordBtn, TweenInfo.new(0.14), { BackgroundColor3 = Theme.Discord }):Play() end)
+    local discordTok = 0
+    DiscordBtn.MouseButton1Click:Connect(function()
+        CopyToClipboard(discordLink)
+        discordTok = discordTok + 1
+        local tok = discordTok
+        DiscordLbl.Text = "Đã sao chép!"
+        task.delay(1.2, function() if tok == discordTok and DiscordLbl.Parent then DiscordLbl.Text = "Join Discord" end end)
+    end)
+
+    local ContentArea = NewInst("Frame", { Name = "ContentArea", Size = UDim2.new(1, -(SIDEBAR_W + 21), 1, -38), Position = UDim2.fromOffset(SIDEBAR_W + 14, 7), BackgroundColor3 = Theme.BgContent, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 2 }, MainFrame)
+    Round(ContentArea, 14); Stroke(ContentArea, Theme.StrokeSubtle, 1, 0.45)
+
+    local TopHeader = NewInst("Frame", { Name = "TopHeader", Size = UDim2.new(1, -12, 0, 60), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = Theme.BgSidebar, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 6 }, ContentArea)
+    Round(TopHeader, 12); Stroke(TopHeader, Theme.StrokeSubtle, 1, 0.4)
+    Round(NewInst("Frame", { Size = UDim2.fromOffset(4, 30), Position = UDim2.fromOffset(12, 15), BackgroundColor3 = accentColor, BorderSizePixel = 0, ZIndex = 7 }, TopHeader), 4)
+
+    local HeaderTitle = Label(TopHeader, { Text = string.upper(brandTitle) .. " • Donate", Size = UDim2.new(1, -108, 0, 22), Position = UDim2.fromOffset(24, 9), Font = Enum.Font.GothamBold, TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7 })
+    local HeaderDesc = Label(TopHeader, { Text = "Tab: Donate • " .. baseHeaderDesc, Size = UDim2.new(1, -108, 0, 18), Position = UDim2.fromOffset(24, 33), Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = Theme.TextSub, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 7 })
+
+    local MinBtn = NewInst("TextButton", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -70, 0, 16), BackgroundColor3 = Theme.BgCard, Text = "—", TextColor3 = Theme.TextMain, Font = Enum.Font.GothamBold, TextSize = 13, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 8 }, TopHeader)
+    Round(MinBtn, 8); Stroke(MinBtn, Theme.StrokeSubtle, 1, 0.35)
+    local CloseBtn = NewInst("TextButton", { Size = UDim2.fromOffset(28, 28), Position = UDim2.new(1, -36, 0, 16), BackgroundColor3 = Theme.BgCard, Text = "×", TextColor3 = Theme.TextMain, Font = Enum.Font.GothamBold, TextSize = 18, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 8 }, TopHeader)
+    Round(CloseBtn, 8); Stroke(CloseBtn, Theme.StrokeSubtle, 1, 0.35)
+
+    local function HookDrag(handle, target)
+        local dragging, dragInput, origin, startPos
+        handle.InputBegan:Connect(function(inp)
+            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+                dragging, dragInput, origin, startPos = true, inp, inp.Position, target.Position
+            end
+        end)
+        LocalTrackConn(Services.UserInputService.InputChanged:Connect(function(inp)
+            if dragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp == dragInput) then
+                local d = inp.Position - origin
+                target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+            end
+        end))
+        LocalTrackConn(Services.UserInputService.InputEnded:Connect(function(inp)
+            if inp == dragInput or inp.UserInputType == Enum.UserInputType.MouseButton1 then
+                dragging = false
+                dragInput = nil
+            end
+        end))
+    end
+    HookDrag(TopHeader, MainFrame)
+    HookDrag(MiniBar, MiniBar)
+
+    local PagesHolder = NewInst("Frame", { Size = UDim2.new(1, -8, 1, -74), Position = UDim2.fromOffset(4, 68), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 3 }, ContentArea)
+
+    local FooterBar = NewInst("Frame", { Size = UDim2.new(1, -14, 0, 22), Position = UDim2.new(0, 7, 1, -27), BackgroundColor3 = Theme.BgSidebar, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 10 }, MainFrame)
+    Round(FooterBar, 10)
+    Label(FooterBar, { Text = "Made by chillkid", Size = UDim2.fromOffset(140, 22), Position = UDim2.fromOffset(12, 0), Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = Theme.TextSub, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 11 })
+    Label(FooterBar, { Text = footerLeft, Size = UDim2.new(1, showFooterPlaceId and -330 or -168, 1, 0), Position = UDim2.fromOffset(156, 0), Font = Enum.Font.GothamBold, TextSize = 11, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 11 })
+    if showFooterPlaceId then
+        Label(FooterBar, { Text = "• PlaceId: " .. tostring(game.PlaceId), Size = UDim2.fromOffset(160, 22), Position = UDim2.new(1, -172, 0, 0), Font = Enum.Font.GothamMedium, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = Theme.Green, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 11 })
+    end
+
+    local ConfirmBackdrop = NewInst("Frame", { Name = "DestroyConfirmBackdrop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(2, 6, 14), BackgroundTransparency = 0.45, BorderSizePixel = 0, Visible = false, ZIndex = 40 }, ScreenGui)
+    local ConfirmBox = NewInst("Frame", { Name = "DestroyConfirmBox", Size = UDim2.fromOffset(340, 148), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = Theme.BgSidebar, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 41 }, ConfirmBackdrop)
+    Round(ConfirmBox, 16); Stroke(ConfirmBox, accentColor, 1.2, 0.25)
+    Label(ConfirmBox, { Text = "Xác nhận Destroy UI", Size = UDim2.new(1, -28, 0, 22), Position = UDim2.fromOffset(16, 14), Font = Enum.Font.GothamBold, TextSize = 15, TextColor3 = Theme.TextMain, ZIndex = 42 })
+    Label(ConfirmBox, { Text = "Bạn có muốn destroy UI không? Toàn bộ menu sẽ bị xóa khỏi màn hình.", Size = UDim2.new(1, -32, 0, 42), Position = UDim2.fromOffset(16, 40), Font = Enum.Font.GothamMedium, TextSize = 12, TextColor3 = Theme.TextSub, TextWrapped = true, ZIndex = 42 })
+
+    local CancelDestroyBtn = NewInst("TextButton", { Size = UDim2.fromOffset(142, 36), Position = UDim2.new(0, 16, 1, -50), BackgroundColor3 = Theme.BgRow, Text = "Hủy", TextColor3 = Theme.TextMain, Font = Enum.Font.GothamBold, TextSize = 12, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 42 }, ConfirmBox)
+    Round(CancelDestroyBtn, 10); Stroke(CancelDestroyBtn, Theme.StrokeSubtle, 1, 0.35)
+    local AcceptDestroyBtn = NewInst("TextButton", { Size = UDim2.fromOffset(156, 36), Position = UDim2.new(1, -172, 1, -50), BackgroundColor3 = Theme.DangerRed, Text = "Destroy UI", TextColor3 = Theme.TextMain, Font = Enum.Font.GothamBold, TextSize = 12, AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 42 }, ConfirmBox)
+    Round(AcceptDestroyBtn, 10)
+    AcceptDestroyBtn.MouseEnter:Connect(function() Services.TweenService:Create(AcceptDestroyBtn, TweenInfo.new(0.14), { BackgroundColor3 = Theme.DangerHover }):Play() end)
+    AcceptDestroyBtn.MouseLeave:Connect(function() Services.TweenService:Create(AcceptDestroyBtn, TweenInfo.new(0.14), { BackgroundColor3 = Theme.DangerRed }):Play() end)
+
+    local function SetMinimized(flag)
+        if isClosed or isMinimized == flag then return end
+        isMinimized = flag
+        ConfirmBackdrop.Visible = false
+        MainFrame.Visible = not flag
+        MiniBar.Visible = flag
+        MenuLbl.Text = flag and "Menu: Mini" or "Menu: Active"
+        if not flag then ApplyScale() end
+    end
+
+    local function SetAllMenuOpen(openFlag)
+        if isClosed then return end
+        State.MenuOpen = openFlag == true
+        ScreenGui.Enabled = State.MenuOpen
+        if State.MenuOpen then
+            isMinimized = false
+            ConfirmBackdrop.Visible = false
+            MainFrame.Visible = true
+            MiniBar.Visible = false
+            MenuLbl.Text = "Menu: Active"
+            ApplyScale()
+        end
+    end
+
+    MinBtn.MouseButton1Click:Connect(function() SetMinimized(true) end)
+    ExpandBtn.MouseButton1Click:Connect(function() SetMinimized(false) end)
+    CloseBtn.MouseButton1Click:Connect(function() if not isClosed then ConfirmBackdrop.Visible = true end end)
+    CancelDestroyBtn.MouseButton1Click:Connect(function() ConfirmBackdrop.Visible = false end)
+    AcceptDestroyBtn.MouseButton1Click:Connect(function()
+        if isClosed then return end
+        isClosed = true
+        ConfirmBackdrop.Visible = false
+        MainFrame.Visible = false
+        MiniBar.Visible = false
+        CleanupAll()
+        if ScreenGui.Parent then ScreenGui:Destroy() end
+    end)
+
+    LocalTrackConn(Services.UserInputService.InputBegan:Connect(function(inp, gp)
+        if not gp and not isClosed and toggleKey and inp.KeyCode == toggleKey then
+            SetAllMenuOpen(not State.MenuOpen)
+            if UI.UpdateOpenBtnVisual then UI.UpdateOpenBtnVisual() end
+        end
+    end))
+
+    local tabs, activeTab, bannerLabels = {}, nil, {}
+    local tabCounter = 1
+
+    local function RefreshBannerNote()
+        for _, lbl in ipairs(bannerLabels) do
+            if lbl and lbl.Parent then lbl.Text = tostring(bannerNote or "") end
+        end
+    end
+
+    local function SelectTab(name)
+        activeTab = name
+        HeaderTitle.Text = string.upper(brandTitle) .. " • " .. name
+        HeaderDesc.Text = "Tab: " .. name .. " • " .. baseHeaderDesc
+        RefreshBannerNote()
+        for tName, item in pairs(tabs) do
+            local sel = (tName == name)
+            item.Page.Visible = sel
+            Services.TweenService:Create(item.Btn, TweenInfo.new(0.16), {
+                BackgroundColor3 = sel and Theme.BgActiveTab or Color3.new(0, 0, 0),
+                BackgroundTransparency = sel and 0 or 1,
+                TextColor3 = sel and Theme.TextMain or Theme.TextSub
+            }):Play()
+            item.Btn.Font = sel and Enum.Font.GothamBold or Enum.Font.GothamMedium
+            item.Bar.Visible = sel
+            item.SetIcon(sel and accentColor or Theme.TextSub)
+        end
+    end
+
+    local api = {}
+    function api:SetStatus(s, p, m)
+        if s then StatusLbl.Text = "• Status: " .. tostring(s) end
+        if p then PlayerLbl.Text = tostring(p) end
+        if m then MenuLbl.Text = tostring(m) end
+    end
+    function api:SetAllMenuOpen(openFlag) SetAllMenuOpen(openFlag) end
+    function api:ToggleAllMenu() SetAllMenuOpen(not State.MenuOpen) end
+    function api:Destroy()
+        if isClosed then return end
+        isClosed = true
+        CleanupAll()
+        if ScreenGui and ScreenGui.Parent then ScreenGui:Destroy() end
+    end
+
+    function api:AddTab(tabName, tOpts)
+        tOpts = tOpts or {}
+        local isDonate = string.lower(tostring(tabName)) == "donate"
+        local order = isDonate and 1 or (tabCounter + 1)
+        if not isDonate then tabCounter = tabCounter + 1 end
+
+        local btn = NewInst("TextButton", {
+            LayoutOrder = order,
+            Size = UDim2.new(1, 0, 0, UIConfig.Sidebar.TabHeight),
+            BackgroundColor3 = Theme.BgActiveTab, BackgroundTransparency = 1, Text = "",
+            TextColor3 = Theme.TextSub, Font = Enum.Font.GothamMedium, TextSize = 13,
+            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
+            AutoButtonColor = false, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 6
+        }, TabList)
+        Round(btn, UIConfig.Sidebar.TabCorner)
+
+        local setIcon, hasIcon = CreateTabIcon(btn, tabName, tOpts.Icon, Theme.TextSub)
+        btn.Text = (hasIcon and "          " or "    ") .. tabName
+
+        local bar = NewInst("Frame", { Size = UDim2.fromOffset(3, 20), Position = UDim2.new(1, -6, 0.5, -10), BackgroundColor3 = accentColor, BorderSizePixel = 0, Visible = false, ZIndex = 7 }, btn)
+        Round(bar, 4)
+
+        local page = NewInst("ScrollingFrame", {
+            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ScrollBarThickness = 3,
+            ScrollBarImageColor3 = accentColor, CanvasSize = UDim2.fromOffset(0, 0),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y, ElasticBehavior = Enum.ElasticBehavior.Never,
+            BorderSizePixel = 0, Visible = false, ZIndex = 4
+        }, PagesHolder)
+        NewInst("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 10), PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, page)
+        NewInst("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, page)
+
+        if tOpts.Banner then
+            local _, noteLabel = Components.CreateBanner(page, {
+                Title = tabName, BrandTitle = brandTitle, BannerSub = bannerSub, BannerNote = bannerNote,
+                AccentColor = accentColor, Image = tOpts.Image or "", Decorate = tOpts.Decorate == true
+            })
+            table.insert(bannerLabels, noteLabel)
+        end
+
+        tabs[tabName] = { Btn = btn, Page = page, Bar = bar, SetIcon = setIcon }
+        btn.MouseButton1Click:Connect(function() SelectTab(tabName) end)
+        if not activeTab or isDonate then SelectTab(tabName) end
+
+        local tabApi = {}
+        function tabApi:AddSection(secTitle)
+            local box = Components.CreateSectionContainer(page, secTitle, accentColor)
+            local itemOrder = 0
+            local function nextOrder() itemOrder += 1; return itemOrder end
+            local secApi = {}
+            function secApi:AddLabel(o) return Components.CreateLabel(box, o) end
+            function secApi:AddParagraph(title, content) return Components.CreateParagraph(box, title, content, nextOrder()) end
+            function secApi:AddButton(title, desc, cb) return Components.CreateButton(box, title, desc, cb, nextOrder(), LocalTrackConn) end
+            function secApi:AddToggle(title, desc, defaultVal, cb) return Components.CreateToggle(box, title, desc, defaultVal, cb, nextOrder(), LocalTrackConn) end
+            function secApi:AddSlider(title, minV, maxV, defaultV, decimals, cb) return Components.CreateSlider(box, title, minV, maxV, defaultV, decimals, cb, nextOrder(), LocalTrackConn) end
+            function secApi:AddDropdown(title, options, defaultVal, multi, cb) return Components.CreateDropdown(box, title, options, defaultVal, multi, cb, nextOrder(), LocalTrackConn) end
+            return secApi
+        end
+        return tabApi
+    end
+
+    return api
+end
+
+-- Khởi tạo Window & Thông báo nhỏ gọn
+local Window = Library:CreateWindow({
     Title = "NL HUB",
     SubTitle = "Sea 1 • Smart Edition",
-    TabWidth = 122,
-    Size = UDim2.fromOffset(480, 340),
-    Acrylic = false,
-    Theme = "Dark",
-    MinimizeKey = Enum.KeyCode.LeftControl,
+    BannerSub = "Donate & Credits",
+    BannerNote = "Cảm ơn bạn đã sử dụng NL HUB! Mọi sự ủng hộ giúp nhóm tiếp tục cập nhật.",
+    DiscordLink = Constants.DISCORD_LINK,
+    ToggleKey = Enum.KeyCode.LeftControl,
 })
 
 local function ShowNotification(title, msg)
-    Fluent:Notify({ Title = tostring(title), Content = tostring(msg), Duration = 3 })
+    task.spawn(function()
+        local parent = GetGuiParent()
+        local noticeGui = parent:FindFirstChild("NHATCO_MENU_NOTICE_UI")
+        if not noticeGui then
+            noticeGui = NewInst("ScreenGui", { Name = "NHATCO_MENU_NOTICE_UI", ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 220 }, parent)
+        end
+        local toast = NewInst("Frame", {
+            Size = UDim2.fromOffset(280, 58), Position = UDim2.new(1, 20, 1, -78),
+            BackgroundColor3 = ComponentConfig.Colors.CardBg, BorderSizePixel = 0, ZIndex = 50
+        }, noticeGui)
+        Round(toast, 10)
+        GlassStroke(toast, 1, 0.45)
+        Label(toast, { Text = tostring(title), Size = UDim2.new(1, -20, 0, 18), Position = UDim2.fromOffset(12, 8), Font = Enum.Font.GothamBold, TextSize = 12, TextColor3 = ComponentConfig.Colors.Accent, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 51 })
+        Label(toast, { Text = tostring(msg), Size = UDim2.new(1, -20, 0, 22), Position = UDim2.fromOffset(12, 27), Font = Enum.Font.GothamMedium, TextSize = 11, TextColor3 = ComponentConfig.Colors.TextPrimary, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 51 })
+        Tween(toast, { Position = UDim2.new(1, -296, 1, -78) }, 0.25)
+        task.wait(2.8)
+        if toast and toast.Parent then
+            Tween(toast, { Position = UDim2.new(1, 20, 1, -78) }, 0.25)
+            task.wait(0.28)
+            if toast and toast.Parent then toast:Destroy() end
+        end
+    end)
 end
 
--- Đảm bảo mọi ScrollingFrame trong Fluent đều vuốt lên xuống mượt tránh kẹt
-task.defer(function()
-    for _, container in ipairs({ gethui and gethui() or nil, Services.CoreGui, PlayerGui }) do
-        if container then
-            for _, gui in ipairs(container:GetChildren()) do
-                if gui:IsA("ScreenGui") and gui:FindFirstChild("Frame") then
-                    for _, desc in ipairs(gui:GetDescendants()) do
-                        if desc:IsA("ScrollingFrame") then
-                            desc.ScrollingEnabled = true
-                            desc.ElasticBehavior = Enum.ElasticBehavior.Never
-                            desc.ScrollBarThickness = 4
-                        end
-                    end
-                end
-            end
-        end
-    end
-end)
-
-local Tabs = {
-    Donate = Window:AddTab({ Title = "Donate", Icon = "heart" }),
-    Info = Window:AddTab({ Title = "Thông Tin", Icon = "info" }),
-    Christmas = Window:AddTab({ Title = "Giáng Sinh", Icon = "snowflake" }),
-    Farm = Window:AddTab({ Title = "Cày Cấp", Icon = "swords" }),
-    Smart = Window:AddTab({ Title = "Thông Minh", Icon = "cpu" }),
-    Shop = Window:AddTab({ Title = "Cửa Hàng", Icon = "shopping-bag" }),
-    Item = Window:AddTab({ Title = "Boss & Saber", Icon = "package" }),
-    Stats = Window:AddTab({ Title = "Chỉ Số", Icon = "sliders" }),
-    Islands = Window:AddTab({ Title = "Dịch Chuyển Đảo", Icon = "map-pin" }),
-    ESP = Window:AddTab({ Title = "Định Vị ESP", Icon = "eye" }),
-    Fruits = Window:AddTab({ Title = "Trái Ác Quỷ", Icon = "gift" }),
-    Local = Window:AddTab({ Title = "Nhân Vật & Player", Icon = "user" }),
-    Settings = Window:AddTab({ Title = "Cài Đặt", Icon = "settings" }),
-}
-
 -- ==========================================
--- 5. NÚT OPEN MENU HÌNH TRÒN DI CHUYỂN ĐƯỢC (THU NHỎ KHI ẨN / LỚN KHI MỞ)
+-- 5. NÚT OPEN MENU GỐC HÌNH TRÒN (ĐÓNG / MỞ TẤT CẢ UI MENU)
 -- ==========================================
 do
     local openGui = Instance.new("ScreenGui")
@@ -633,8 +2075,8 @@ do
             Color = targetColor
         }):Play()
     end
+    UI.UpdateOpenBtnVisual = UpdateOpenBtnVisual
 
-    -- Cho phép kéo di chuyển nút Open Menu mượt mà trên cả PC & Mobile
     local dragging, moved, dragStart, startPos = false, false, nil, nil
     TrackConn(openBtn.InputBegan:Connect(function(inp)
         if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
@@ -657,8 +2099,7 @@ do
         if dragging and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then
             dragging = false
             if not moved then
-                State.MenuOpen = not State.MenuOpen
-                pcall(function() Window:Minimize() end)
+                Window:ToggleAllMenu()
                 UpdateOpenBtnVisual()
             end
         end
@@ -842,20 +2283,66 @@ local function GetIslandCFrame(island)
 end
 
 -- ==========================================
--- 7. XÂY DỰNG NỘI DUNG CÁC TAB
+-- 7. XÂY DỰNG NỘI DUNG CÁC TAB (NHATCO + OBSIDIAN GLASS)
 -- ==========================================
--- TAB DONATE
-Tabs.Donate:AddParagraph({ Title = "NL HUB — Tác giả: chillkid", Content = "Cảm ơn bạn đã sử dụng NL HUB! Mọi sự ủng hộ giúp nhóm tiếp tục cập nhật." })
-Tabs.Donate:AddButton({ Title = "Ủng hộ qua Link (Ko-fi)", Description = Constants.DONATE_LINK_URL, Callback = function() if setclipboard then pcall(setclipboard, Constants.DONATE_LINK_URL) end; ShowNotification("Donate", "Đã sao chép link Donate!") end })
-Tabs.Donate:AddButton({ Title = "Ủng hộ qua Mã QR", Description = Constants.DONATE_QR_URL, Callback = function() if setclipboard then pcall(setclipboard, Constants.DONATE_QR_URL) end; ShowNotification("Donate", "Đã sao chép link ảnh QR!") end })
-Tabs.Donate:AddButton({ Title = "Tham gia Discord Nhóm", Description = Constants.DISCORD_LINK, Callback = function() if setclipboard then pcall(setclipboard, Constants.DISCORD_LINK) end; ShowNotification("Discord", "Đã sao chép link Discord!") end })
+local Tabs = {
+    Donate = Window:AddTab("donate", { Banner = true, Icon = "heart", Decorate = true }),
+    Info = Window:AddTab("Thông Tin", { Icon = "info" }),
+    Christmas = Window:AddTab("Giáng Sinh", { Icon = "snowflake" }),
+    Farm = Window:AddTab("Cày Cấp", { Icon = "swords" }),
+    Smart = Window:AddTab("Thông Minh", { Icon = "cpu" }),
+    Shop = Window:AddTab("Cửa Hàng", { Icon = "shopping-bag" }),
+    Item = Window:AddTab("Boss & Saber", { Icon = "package" }),
+    Stats = Window:AddTab("Chỉ Số", { Icon = "sliders" }),
+    Islands = Window:AddTab("Dịch Chuyển Đảo", { Icon = "map-pin" }),
+    ESP = Window:AddTab("Định Vị ESP", { Icon = "eye" }),
+    Fruits = Window:AddTab("Trái Ác Quỷ", { Icon = "gift" }),
+    Local = Window:AddTab("Nhân Vật & Player", { Icon = "user" }),
+    Settings = Window:AddTab("Cài Đặt", { Icon = "settings" }),
+}
+
+-- TAB DONATE (ĐỨNG ĐẦU)
+local CreatorSec = Tabs.Donate:AddSection("Người Sáng Tạo")
+CreatorSec:AddLabel({
+    Icon = "crown",
+    IconColor = Theme.Gold,
+    StrokeColor = Theme.Gold,
+    Title = "chillkid",
+    TitleColor = Theme.Gold,
+    Subtitle = "- người tạo chính.",
+    SubtitleColor = Theme.TextSub
+})
+local DonateSec = Tabs.Donate:AddSection("Ủng Hộ & Cộng Đồng")
+DonateSec:AddButton("Ủng hộ qua Link (Ko-fi)", Constants.DONATE_LINK_URL, function()
+    CopyToClipboard(Constants.DONATE_LINK_URL)
+    ShowNotification("Donate", "Đã sao chép link Donate!")
+end)
+DonateSec:AddButton("Ủng hộ qua Mã QR", Constants.DONATE_QR_URL, function()
+    CopyToClipboard(Constants.DONATE_QR_URL)
+    ShowNotification("Donate", "Đã sao chép link ảnh QR!")
+end)
+DonateSec:AddButton("Tham gia Discord Nhóm", Constants.DISCORD_LINK, function()
+    CopyToClipboard(Constants.DISCORD_LINK)
+    ShowNotification("Discord", "Đã sao chép link Discord!")
+end)
+local ThanksSec = Tabs.Donate:AddSection(nil)
+ThanksSec:AddLabel({
+    Center = true,
+    Bold = false,
+    TextSize = 12,
+    StrokeColor = Theme.Gold,
+    TextColor3 = Theme.Gold,
+    Title = "Cảm ơn vì sự chân thành của bạn, nhóm vẫn sẽ tiếp tục cố gắng!"
+})
 
 -- TAB THÔNG TIN
-UI.InfoServerParagraph = Tabs.Info:AddParagraph({ Title = "Thông Tin Server & Nhân Vật", Content = "Đang tải..." })
-UI.InfoActiveParagraph = Tabs.Info:AddParagraph({ Title = "Tính Năng Đang Hoạt Động", Content = "Chưa bật chức năng nào" })
+local InfoSec = Tabs.Info:AddSection("Trạng Thái Hệ Thống")
+UI.InfoServerParagraph = InfoSec:AddParagraph("Thông Tin Server & Nhân Vật", "Đang tải...")
+UI.InfoActiveParagraph = InfoSec:AddParagraph("Tính Năng Đang Hoạt Động", "Chưa bật chức năng nào")
 
 -- TAB GIÁNG SINH
-UI.CandyParagraph = Tabs.Christmas:AddParagraph({ Title = "Số Kẹo (Candy) hiện có", Content = "Đang kiểm tra..." })
+local XmasSec = Tabs.Christmas:AddSection("Sự Kiện Giáng Sinh")
+UI.CandyParagraph = XmasSec:AddParagraph("Số Kẹo (Candy) hiện có", "Đang kiểm tra...")
 local function InvokeRemote(remoteName, ...)
     local r = RemotesFolder and RemotesFolder:FindFirstChild(remoteName)
     if not r then ShowNotification("Lỗi Remote", "Không tìm thấy Remotes." .. remoteName); return end
@@ -863,14 +2350,15 @@ local function InvokeRemote(remoteName, ...)
     local ok, res = pcall(function() return r:InvokeServer(table.unpack(args)) end)
     ShowNotification(remoteName, ok and ("Kết quả: " .. tostring(res or "Thành công")) or ("Lỗi: " .. tostring(res)))
 end
-Tabs.Christmas:AddButton({ Title = "Mua x2 Kinh Nghiệm (x2 EXP)", Callback = function() InvokeRemote("TestingEvent", "Candy", "Buy", 1, 1) end })
-Tabs.Christmas:AddButton({ Title = "Mua Tẩy Điểm Chỉ Số (Reset Stat)", Callback = function() InvokeRemote("TestingEvent", "Candy", "Buy", 1, 2) end })
-Tabs.Christmas:AddButton({ Title = "Đổi Tộc Ngẫu Nhiên (Roll Race)", Callback = function() InvokeRemote("TestingEvent", "Candy", "Buy", 1, 3) end })
-Tabs.Christmas:AddButton({ Title = "Mua Mũ Ông Già Noel (Santa Hat)", Callback = function() InvokeRemote("TestingEvent", "CandyHats", "Buy", 1, 1) end })
-Tabs.Christmas:AddButton({ Title = "Mua Mũ Yêu Tinh (Elf Hat)", Callback = function() InvokeRemote("TestingEvent", "CandyHats", "Buy", 1, 2) end })
+XmasSec:AddButton("Mua x2 Kinh Nghiệm (x2 EXP)", "Đổi bằng Candy", function() InvokeRemote("TestingEvent", "Candy", "Buy", 1, 1) end)
+XmasSec:AddButton("Mua Tẩy Điểm Chỉ Số (Reset Stat)", "Đổi bằng Candy", function() InvokeRemote("TestingEvent", "Candy", "Buy", 1, 2) end)
+XmasSec:AddButton("Đổi Tộc Ngẫu Nhiên (Roll Race)", "Đổi bằng Candy", function() InvokeRemote("TestingEvent", "Candy", "Buy", 1, 3) end)
+XmasSec:AddButton("Mua Mũ Ông Già Noel (Santa Hat)", "Đổi bằng Candy", function() InvokeRemote("TestingEvent", "CandyHats", "Buy", 1, 1) end)
+XmasSec:AddButton("Mua Mũ Yêu Tinh (Elf Hat)", "Đổi bằng Candy", function() InvokeRemote("TestingEvent", "CandyHats", "Buy", 1, 2) end)
 
 -- TAB CÀY CẤP (FARM)
-UI.QuestParagraph = Tabs.Farm:AddParagraph({ Title = "Nhiệm vụ hiện tại", Content = "Đang quét..." })
+local FarmSec = Tabs.Farm:AddSection("Cày Cấp & Nhiệm Vụ")
+UI.QuestParagraph = FarmSec:AddParagraph("Nhiệm vụ hiện tại", "Đang quét...")
 local function UpdateQuestInfoUI(lvl)
     local q = GetQuestForLevel(lvl)
     if not q then
@@ -928,90 +2416,76 @@ local function ActivateAutoFarm(state)
     end
 end
 
-UI.FarmWeaponDropdown = Tabs.Farm:AddDropdown("FarmWeaponType", {
-    Title = "Loại vũ khí sử dụng", Values = DataTables.WeaponTypes, Multi = false, Default = Config.SelectedWeaponType,
-    Callback = function(selected)
-        if State.SyncingWeapon then return end
-        State.SyncingWeapon = true; Config.SelectedWeaponType = selected
-        if UI.SettingWeaponDropdown then pcall(function() UI.SettingWeaponDropdown:SetValue(selected) end) end
-        SaveSettings(); State.SyncingWeapon = false
-    end
-})
-UI.AutoLevelToggle = Tabs.Farm:AddToggle("AutoLevelToggle", { Title = "Tự Động Cày Cấp (<= Lv.750)", Default = false, Callback = ActivateAutoFarm })
-UI.AutoChestToggle = Tabs.Farm:AddToggle("AutoChestToggle", { Title = "Tự Động Nhặt Rương (Auto Chest)", Default = false, Callback = function(s) Config.AutoFarmChest = s; if s then DisableOtherFarmModes("Chest") else ResetAllStates() end end })
-UI.SurroundingToggle = Tabs.Farm:AddToggle("SurroundingToggle", {
-    Title = "Tự Động Đánh Quái Xung Quanh", Default = false,
-    Callback = function(s) Config.SurroundingCombat = s; if s then DisableOtherFarmModes("Surrounding"); Config.AttackEnabled = true; if UI.AttackToggle then pcall(function() UI.AttackToggle:SetValue(true) end) end else ResetAllStates() end end
-})
+UI.FarmWeaponDropdown = FarmSec:AddDropdown("Loại vũ khí sử dụng", DataTables.WeaponTypes, Config.SelectedWeaponType, false, function(selected)
+    if State.SyncingWeapon then return end
+    State.SyncingWeapon = true; Config.SelectedWeaponType = selected
+    if UI.SettingWeaponDropdown then pcall(function() UI.SettingWeaponDropdown:SetValue(selected) end) end
+    SaveSettings(); State.SyncingWeapon = false
+end)
+UI.AutoLevelToggle = FarmSec:AddToggle("Tự Động Cày Cấp (<= Lv.750)", "Nhận nhiệm vụ & đánh quái tự động", false, ActivateAutoFarm)
+UI.AutoChestToggle = FarmSec:AddToggle("Tự Động Nhặt Rương (Auto Chest)", "Dịch chuyển tới rương gần nhất", false, function(s) Config.AutoFarmChest = s; if s then DisableOtherFarmModes("Chest") else ResetAllStates() end end)
+UI.SurroundingToggle = FarmSec:AddToggle("Tự Động Đánh Quái Xung Quanh", "Đánh quái gần không cần nhiệm vụ", false, function(s)
+    Config.SurroundingCombat = s
+    if s then DisableOtherFarmModes("Surrounding"); Config.AttackEnabled = true; if UI.AttackToggle then pcall(function() UI.AttackToggle:SetValue(true) end) end
+    else ResetAllStates() end
+end)
 
 -- TAB THÔNG MINH (SMART AI ĐA DỤNG)
-Tabs.Smart:AddSection("Tự Động Điều Chỉnh Khi Đánh")
-Tabs.Smart:AddToggle("SmartAutoHeight", {
-    Title = "Tự Chỉnh Độ Cao (Ko dame -> Hạ | Bị đánh -> Cao)", Default = Config.Smart.AutoHeight,
-    Callback = function(s) Config.Smart.AutoHeight = s; SaveSettings() end
-})
-Tabs.Smart:AddSlider("SmartMinHeight", { Title = "Độ Cao Tối Thiểu (studs)", Default = Config.Smart.MinHeight, Min = 2, Max = 10, Rounding = 1, Callback = function(v) Config.Smart.MinHeight = v; SaveSettings() end })
-Tabs.Smart:AddSlider("SmartMaxHeight", { Title = "Độ Cao Tối Đa (studs)", Default = Config.Smart.MaxHeight, Min = 10, Max = 30, Rounding = 1, Callback = function(v) Config.Smart.MaxHeight = v; SaveSettings() end })
-Tabs.Smart:AddToggle("SmartMobGrouper", { Title = "Tự Gom Quái Gần Nhau Khi Đánh", Default = Config.Smart.MobGrouper, Callback = function(s) Config.Smart.MobGrouper = s; SaveSettings() end })
+local SmartSec1 = Tabs.Smart:AddSection("Tự Động Điều Chỉnh Khi Đánh")
+SmartSec1:AddToggle("Tự Chỉnh Độ Cao Thông Minh", "Ko dame -> Hạ | Bị đánh -> Cao", Config.Smart.AutoHeight, function(s) Config.Smart.AutoHeight = s; SaveSettings() end)
+SmartSec1:AddSlider("Độ Cao Tối Thiểu (studs)", 2, 10, Config.Smart.MinHeight, 1, function(v) Config.Smart.MinHeight = v; SaveSettings() end)
+SmartSec1:AddSlider("Độ Cao Tối Đa (studs)", 10, 30, Config.Smart.MaxHeight, 1, function(v) Config.Smart.MaxHeight = v; SaveSettings() end)
+SmartSec1:AddToggle("Tự Gom Quái Gần Nhau Khi Đánh", "Kéo các quái cùng loại lại 1 điểm", Config.Smart.MobGrouper, function(s) Config.Smart.MobGrouper = s; SaveSettings() end)
 
-Tabs.Smart:AddSection("Sinh Tồn, Chống Kẹt & Tối Ưu")
-Tabs.Smart:AddToggle("SmartAutoHeal", { Title = "Tự Bay Lên Trời Hồi Máu Khi HP Thấp", Default = Config.Smart.AutoHealRetreat, Callback = function(s) Config.Smart.AutoHealRetreat = s; SaveSettings() end })
-Tabs.Smart:AddSlider("SmartRetreatHP", { Title = "Ngưỡng Máu Né Đòn (%)", Default = Config.Smart.RetreatHPPercent, Min = 10, Max = 60, Rounding = 0, Callback = function(v) Config.Smart.RetreatHPPercent = v; SaveSettings() end })
-Tabs.Smart:AddToggle("SmartAntiStuck", { Title = "Chống Kẹt Tường / Kẹt Nước Khi Bay", Default = Config.Smart.AntiStuck, Callback = function(s) Config.Smart.AntiStuck = s; SaveSettings() end })
-Tabs.Smart:AddToggle("SmartAutoStoreFruit", { Title = "Tự Động Cất Trái Ác Quỷ Vào Kho", Default = Config.Smart.AutoStoreFruit, Callback = function(s) Config.Smart.AutoStoreFruit = s; SaveSettings() end })
-Tabs.Smart:AddButton({
-    Title = "Tối Ưu FPS & Giảm Lag Ngay",
-    Callback = function()
-        pcall(function()
-            Services.Lighting.GlobalShadows = false
-            for _, v in ipairs(workspace:GetDescendants()) do
-                if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") then v.Enabled = false
-                elseif v:IsA("Decal") or v:IsA("Texture") then v.Transparency = 1 end
+local SmartSec2 = Tabs.Smart:AddSection("Sinh Tồn, Chống Kẹt & Tối Ưu")
+SmartSec2:AddToggle("Tự Bay Lên Trời Hồi Máu Khi HP Thấp", "Né đòn an toàn khi gần hết máu", Config.Smart.AutoHealRetreat, function(s) Config.Smart.AutoHealRetreat = s; SaveSettings() end)
+SmartSec2:AddSlider("Ngưỡng Máu Né Đòn (%)", 10, 60, Config.Smart.RetreatHPPercent, 0, function(v) Config.Smart.RetreatHPPercent = v; SaveSettings() end)
+SmartSec2:AddToggle("Chống Kẹt Tường / Kẹt Nước Khi Bay", "Tự nâng độ cao nếu kẹt vị trí", Config.Smart.AntiStuck, function(s) Config.Smart.AntiStuck = s; SaveSettings() end)
+SmartSec2:AddToggle("Tự Động Cất Trái Ác Quỷ Vào Kho", "Tự lưu trái trong balo vào kho", Config.Smart.AutoStoreFruit, function(s) Config.Smart.AutoStoreFruit = s; SaveSettings() end)
+SmartSec2:AddButton("Tối Ưu FPS & Giảm Lag Ngay", "Tắt bóng, hạt & hiệu ứng nặng", function()
+    pcall(function()
+        Services.Lighting.GlobalShadows = false
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") then v.Enabled = false
+            elseif v:IsA("Decal") or v:IsA("Texture") then v.Transparency = 1 end
+        end
+    end)
+    ShowNotification("Tối Ưu FPS", "Đã tắt hiệu ứng nặng để chơi mượt hơn!")
+end)
+SmartSec2:AddButton("Đổi Server Ít Người (Server Hop)", "Tìm server công cộng ít người", function()
+    pcall(function()
+        local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=50"
+        local res = Services.HttpService:JSONDecode(game:HttpGet(url))
+        for _, srv in ipairs(res.data or {}) do
+            if srv.playing < srv.maxPlayers and srv.id ~= game.JobId then
+                Services.TeleportService:TeleportToPlaceInstance(game.PlaceId, srv.id, LocalPlayer); break
             end
-        end)
-        ShowNotification("Tối Ưu FPS", "Đã tắt hiệu ứng nặng để chơi mượt hơn!")
-    end
-})
-Tabs.Smart:AddButton({
-    Title = "Đổi Server Ít Người (Server Hop)",
-    Callback = function()
-        pcall(function()
-            local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=50"
-            local res = Services.HttpService:JSONDecode(game:HttpGet(url))
-            for _, srv in ipairs(res.data or {}) do
-                if srv.playing < srv.maxPlayers and srv.id ~= game.JobId then
-                    Services.TeleportService:TeleportToPlaceInstance(game.PlaceId, srv.id, LocalPlayer); break
-                end
-            end
-        end)
-    end
-})
+        end
+    end)
+end)
 
 -- TAB CỬA HÀNG (SHOP)
-Tabs.Shop:AddSection("Cửa Hàng Súng")
+local GunShopSec = Tabs.Shop:AddSection("Cửa Hàng Súng")
 for _, gunName in ipairs({ "Slingshot", "Musket", "Flintlock" }) do
-    Tabs.Shop:AddButton({ Title = "Mua Súng: " .. gunName, Callback = function() InvokeRemote("GunDealerRequest", "Buy", gunName) end })
+    GunShopSec:AddButton("Mua Súng: " .. gunName, "GunDealerRequest", function() InvokeRemote("GunDealerRequest", "Buy", gunName) end)
 end
-Tabs.Shop:AddButton({ Title = "Cất / Đổi Súng Trong Kho", Callback = function() InvokeRemote("InventoryRequest1", "StoreGun", nil) end })
+GunShopSec:AddButton("Cất / Đổi Súng Trong Kho", "InventoryRequest1", function() InvokeRemote("InventoryRequest1", "StoreGun", nil) end)
 
-Tabs.Shop:AddSection("Cửa Hàng Võ Thuật")
+local MeleeShopSec = Tabs.Shop:AddSection("Cửa Hàng Võ Thuật")
 for _, m in ipairs(DataTables.Sea1MeleeList) do
-    Tabs.Shop:AddButton({ Title = "Học " .. m.Name, Callback = function() InvokeRemote("FightStyleRequest", "Buy", m.Style) end })
+    MeleeShopSec:AddButton("Học " .. m.Name, "FightStyleRequest", function() InvokeRemote("FightStyleRequest", "Buy", m.Style) end)
 end
 
-Tabs.Shop:AddSection("Kỹ Năng & Trang Bị Sea 1")
+local SkillShopSec = Tabs.Shop:AddSection("Kỹ Năng & Trang Bị Sea 1")
 for _, item in ipairs(DataTables.Sea1BuyItems) do
-    Tabs.Shop:AddButton({
-        Title = "Mua " .. item.Name,
-        Callback = function()
-            if item.Type == "Teacher" then InvokeRemote("AbilityTeacherRequest", "Buy", item.Arg)
-            elseif item.Type == "Ken" then InvokeRemote("COMMMMMM", item.Cmd, item.Arg)
-            else InvokeRemote("CommF_", item.Cmd, item.Arg) end
-        end
-    })
+    SkillShopSec:AddButton("Mua " .. item.Name, item.Arg, function()
+        if item.Type == "Teacher" then InvokeRemote("AbilityTeacherRequest", "Buy", item.Arg)
+        elseif item.Type == "Ken" then InvokeRemote("COMMMMMM", item.Cmd, item.Arg)
+        else InvokeRemote("CommF_", item.Cmd, item.Arg) end
+    end)
 end
 
--- TAB BOSS & SABER (ĐẦY ĐỦ 7 BƯỚC + CHECK RÈM / CUP / RELIC / FINAL)
+-- TAB BOSS & SABER (ĐẦY ĐỦ 7 BƯỚC)
 local Saber = {
     Config = {
         BossNames = { "Saber Expert", "Shanks", "Shank" },
@@ -1023,15 +2497,16 @@ local Saber = {
     StepDone = { NPCSynced = false, Plates = false, BurnedDoor = false, CupFilled = false, ShankPuzzle = false, RichManStarted = false, MobLeaderKilled = false, FinalOpened = false, Completed = false },
     PickupAttempts = { Torch = 0, Cup = 0, Max = 5 }
 }
-Tabs.Item:AddSection("Săn Boss Sea 1")
-Tabs.Item:AddDropdown("BossDropdown", { Title = "Chọn Boss cần săn", Values = DataTables.Sea1BossList, Multi = false, Default = Config.SelectedBoss, Callback = function(s) Config.SelectedBoss = s; SaveSettings() end })
-UI.AutoBossToggle = Tabs.Item:AddToggle("AutoBossToggle", {
-    Title = "Tự Động Săn Boss Sea 1", Default = false,
-    Callback = function(s) Config.AutoFarmBoss = s; if s then DisableOtherFarmModes("Boss"); Config.AttackEnabled = true; if UI.AttackToggle then pcall(function() UI.AttackToggle:SetValue(true) end) end else ResetAllStates() end end
-})
+local BossSec = Tabs.Item:AddSection("Săn Boss Sea 1")
+BossSec:AddDropdown("Chọn Boss cần săn", DataTables.Sea1BossList, Config.SelectedBoss, false, function(s) Config.SelectedBoss = s; SaveSettings() end)
+UI.AutoBossToggle = BossSec:AddToggle("Tự Động Săn Boss Sea 1", "Tìm & đánh Boss đã chọn", false, function(s)
+    Config.AutoFarmBoss = s
+    if s then DisableOtherFarmModes("Boss"); Config.AttackEnabled = true; if UI.AttackToggle then pcall(function() UI.AttackToggle:SetValue(true) end) end
+    else ResetAllStates() end
+end)
 
-Tabs.Item:AddSection("Nhiệm Vụ Kiếm Saber (Lv. 200+)")
-UI.SaberParagraph = Tabs.Item:AddParagraph({ Title = "Rèm: ... | Cup: ... | NPC: ... | Cửa Final: ...", Content = "Định làm: Chờ bật Auto Saber (Lv.200+)" })
+local SaberSec = Tabs.Item:AddSection("Nhiệm Vụ Kiếm Saber (Lv. 200+)")
+UI.SaberParagraph = SaberSec:AddParagraph("Rèm: ... | Cup: ... | NPC: ... | Cửa Final: ...", "Định làm: Chờ bật Auto Saber (Lv.200+)")
 function Saber.SetPlan(txt) pcall(function() UI.SaberParagraph:SetDesc("Định làm: " .. tostring(txt)) end) end
 function Saber.UpdateCheckBar()
     local remStr = Saber.StepDone.BurnedDoor and "✓" or "✗"
@@ -1040,45 +2515,37 @@ function Saber.UpdateCheckBar()
     local doorStr = Saber.StepDone.FinalOpened and "✓" or "✗"
     pcall(function() UI.SaberParagraph:SetTitle(string.format("Rèm: %s | Cup: %s | NPC: %s | Cửa Final: %s", remStr, cupStr, npcStr, doorStr)) end)
 end
-UI.AutoSaberToggle = Tabs.Item:AddToggle("AutoSaberToggle", {
-    Title = "Tự Động Làm Nhiệm Vụ Saber", Default = false,
-    Callback = function(state)
-        if state then
-            local lvl = GetPlayerLevel()
-            if lvl < 200 then
-                Config.AutoSaberPuzzle = false; pcall(function() UI.AutoSaberToggle:SetValue(false) end)
-                ShowNotification("Từ chối Saber", string.format("Yêu cầu Lv.200+ (Hiện tại Lv.%d)", lvl))
-                return
-            end
-            Saber.StepDone.NPCSynced = false; Saber.StepDone.Completed = false
-            Config.AutoSaberPuzzle = true; DisableOtherFarmModes("Saber"); Config.AttackEnabled = true
-            if UI.AttackToggle then pcall(function() UI.AttackToggle:SetValue(true) end) end
-        else
-            Config.AutoSaberPuzzle = false; ResetAllStates(); Saber.SetPlan("Đã tạm dừng Auto Saber")
+UI.AutoSaberToggle = SaberSec:AddToggle("Tự Động Làm Nhiệm Vụ Saber", "Hoàn thành 7 bước mở khóa Saber", false, function(state)
+    if state then
+        local lvl = GetPlayerLevel()
+        if lvl < 200 then
+            Config.AutoSaberPuzzle = false; pcall(function() UI.AutoSaberToggle:SetValue(false) end)
+            ShowNotification("Từ chối Saber", string.format("Yêu cầu Lv.200+ (Hiện tại Lv.%d)", lvl))
+            return
         end
+        Saber.StepDone.NPCSynced = false; Saber.StepDone.Completed = false
+        Config.AutoSaberPuzzle = true; DisableOtherFarmModes("Saber"); Config.AttackEnabled = true
+        if UI.AttackToggle then pcall(function() UI.AttackToggle:SetValue(true) end) end
+    else
+        Config.AutoSaberPuzzle = false; ResetAllStates(); Saber.SetPlan("Đã tạm dừng Auto Saber")
     end
-})
+end)
 
--- TAB CHỈ SỐ (REQUESTADDSTAT:FIRESERVER + SLIDER)
-UI.AutoStatToggle = Tabs.Stats:AddToggle("AutoStatToggle", {
-    Title = "Tự Động Cộng Điểm Chỉ Số", Default = Config.AutoStat,
-    Callback = function(state)
-        if state then
-            local any = false
-            for _, en in pairs(Config.StatTargets) do if en then any = true; break end end
-            if not any then
-                Config.AutoStat = false; pcall(function() UI.AutoStatToggle:SetValue(false) end)
-                ShowNotification("Từ chối", "Vui lòng chọn ít nhất 1 chỉ số!")
-                return
-            end
+-- TAB CHỈ SỐ
+local StatSec = Tabs.Stats:AddSection("Tự Động Cộng Chỉ Số")
+UI.AutoStatToggle = StatSec:AddToggle("Tự Động Cộng Điểm Chỉ Số", "Tự phân bổ điểm khi lên cấp", Config.AutoStat, function(state)
+    if state then
+        local any = false
+        for _, en in pairs(Config.StatTargets) do if en then any = true; break end end
+        if not any then
+            Config.AutoStat = false; pcall(function() UI.AutoStatToggle:SetValue(false) end)
+            ShowNotification("Từ chối", "Vui lòng chọn ít nhất 1 chỉ số!")
+            return
         end
-        Config.AutoStat = state; SaveSettings()
     end
-})
-Tabs.Stats:AddSlider("StatPointsSlider", {
-    Title = "Số điểm cộng mỗi lần", Default = Config.StatPoints, Min = 1, Max = 50, Rounding = 0,
-    Callback = function(val) Config.StatPoints = math.max(1, math.floor(val)); SaveSettings() end
-})
+    Config.AutoStat = state; SaveSettings()
+end)
+StatSec:AddSlider("Số điểm cộng mỗi lần", 1, 50, Config.StatPoints, 0, function(val) Config.StatPoints = math.max(1, math.floor(val)); SaveSettings() end)
 for _, sInfo in ipairs({
     { Key = "Melee", Label = "Cộng Võ Thuật (Melee)" },
     { Key = "Defense", Label = "Cộng Máu & Giáp (Defense)" },
@@ -1086,25 +2553,24 @@ for _, sInfo in ipairs({
     { Key = "Gun", Label = "Cộng Súng (Gun)" },
     { Key = "Blox Fruit", Label = "Cộng Trái Ác Quỷ (Blox Fruit)" }
 }) do
-    Tabs.Stats:AddToggle("Stat_" .. sInfo.Key, {
-        Title = sInfo.Label, Default = Config.StatTargets[sInfo.Key] == true,
-        Callback = function(state) Config.StatTargets[sInfo.Key] = state; SaveSettings() end
-    })
+    StatSec:AddToggle(sInfo.Label, nil, Config.StatTargets[sInfo.Key] == true, function(state)
+        Config.StatTargets[sInfo.Key] = state; SaveSettings()
+    end)
 end
 
 -- TAB ĐẢO
-Tabs.Islands:AddButton({
-    Title = "Dừng Di Chuyển Ngay",
-    Callback = function() StopTween(); local c = LocalPlayer.Character; if c then SetPhysicsLock(c:FindFirstChild("HumanoidRootPart"), false) end end
-})
+local IslandSec = Tabs.Islands:AddSection("Dịch Chuyển Đảo Sea 1")
+IslandSec:AddButton("Dừng Di Chuyển Ngay", "Hủy Tween & mở khóa vật lý", function()
+    StopTween(); local c = LocalPlayer.Character; if c then SetPhysicsLock(c:FindFirstChild("HumanoidRootPart"), false) end
+end)
 do
     local mapFolder = workspace:FindFirstChild("Map")
     if mapFolder then
         for _, island in ipairs(mapFolder:GetChildren()) do
-            Tabs.Islands:AddButton({
-                Title = "Đi tới Đảo: " .. island.Name,
-                Callback = function() local cf = GetIslandCFrame(island); if cf then DisableOtherFarmModes("None"); MoveToCFrame(cf) end end
-            })
+            IslandSec:AddButton("Đi tới Đảo: " .. island.Name, "Teleport / Tween", function()
+                local cf = GetIslandCFrame(island)
+                if cf then DisableOtherFarmModes("None"); MoveToCFrame(cf) end
+            end)
         end
     end
 end
@@ -1115,12 +2581,13 @@ local function ClearESP(espType)
         if obj:IsA("BillboardGui") and obj.Name == "NLHud_ESP" and (not espType or obj:GetAttribute("ESPType") == espType) then obj:Destroy() end
     end
 end
-Tabs.ESP:AddToggle("ESP_Player", { Title = "Định Vị Người Chơi (ESP Player)", Default = Config.ESP.Player, Callback = function(s) Config.ESP.Player = s; if not s then ClearESP("Player") end; SaveSettings() end })
-Tabs.ESP:AddToggle("ESP_Fruits", { Title = "Định Vị Trái Ác Quỷ (ESP Fruit)", Default = Config.ESP.Fruits, Callback = function(s) Config.ESP.Fruits = s; if not s then ClearESP("Fruit") end; SaveSettings() end })
-Tabs.ESP:AddToggle("ESP_Chests", { Title = "Định Vị Rương Báu (ESP Chest)", Default = Config.ESP.Chests, Callback = function(s) Config.ESP.Chests = s; if not s then ClearESP("Chest") end; SaveSettings() end })
-Tabs.ESP:AddToggle("ESP_Islands", { Title = "Định Vị Các Đảo (ESP Island)", Default = Config.ESP.Islands, Callback = function(s) Config.ESP.Islands = s; if not s then ClearESP("Island") end; SaveSettings() end })
+local EspSec = Tabs.ESP:AddSection("Định Vị (ESP)")
+EspSec:AddToggle("Định Vị Người Chơi (ESP Player)", "Hiển thị tên & khoảng cách", Config.ESP.Player, function(s) Config.ESP.Player = s; if not s then ClearESP("Player") end; SaveSettings() end)
+EspSec:AddToggle("Định Vị Trái Ác Quỷ (ESP Fruit)", "Hiển thị trái rơi trên map", Config.ESP.Fruits, function(s) Config.ESP.Fruits = s; if not s then ClearESP("Fruit") end; SaveSettings() end)
+EspSec:AddToggle("Định Vị Rương Báu (ESP Chest)", "Hiển thị vị trí rương", Config.ESP.Chests, function(s) Config.ESP.Chests = s; if not s then ClearESP("Chest") end; SaveSettings() end)
+EspSec:AddToggle("Định Vị Các Đảo (ESP Island)", "Hiển thị tên đảo & khoảng cách", Config.ESP.Islands, function(s) Config.ESP.Islands = s; if not s then ClearESP("Island") end; SaveSettings() end)
 
--- TAB TRÁI ÁC QUỶ (BỎ MỞ SHOP UI / STOCK CŨ -> ĐI TỚI NPC DEALER + CHỌN TRÁI & MUA)
+-- TAB TRÁI ÁC QUỶ
 local function FindFruitDealerCFrame()
     local npcs = workspace:FindFirstChild("NPCs")
     if npcs then
@@ -1135,37 +2602,26 @@ local function FindFruitDealerCFrame()
     return CFrame.new(-1440, 62, 14)
 end
 
-Tabs.Fruits:AddButton({
-    Title = "Tự Động Đi Tới NPC Bán Trái (Fruit Dealer)",
-    Callback = function()
-        DisableOtherFarmModes("None")
-        MoveToCFrame(FindFruitDealerCFrame())
-        ShowNotification("Trái Ác Quỷ", "Đang di chuyển tới NPC bán Trái Ác Quỷ!")
-    end
-})
-Tabs.Fruits:AddToggle("AutoTeleFruits", {
-    Title = "Tự Động Nhặt Trái Rơi Trên Bản Đồ", Default = Config.AutoTeleFruits,
-    Callback = function(s) Config.AutoTeleFruits = s; if not s then StopTween() end end
-})
-Tabs.Fruits:AddButton({ Title = "Quay Trái Ngẫu Nhiên (BFRandom)", Callback = function() InvokeRemote("BFRandom", "Buy") end })
-Tabs.Fruits:AddButton({ Title = "Quay Trái Event (CandyFruit)", Callback = function() InvokeRemote("TestingEvent", "CandyFruit", "Buy", 1, 1) end })
+local FruitSec = Tabs.Fruits:AddSection("Trái Ác Quỷ")
+FruitSec:AddButton("Tự Động Đi Tới NPC Bán Trái (Fruit Dealer)", "Di chuyển tới NPC", function()
+    DisableOtherFarmModes("None")
+    MoveToCFrame(FindFruitDealerCFrame())
+    ShowNotification("Trái Ác Quỷ", "Đang di chuyển tới NPC bán Trái Ác Quỷ!")
+end)
+FruitSec:AddToggle("Tự Động Nhặt Trái Rơi Trên Bản Đồ", "Tự bay tới trái khi xuất hiện", Config.AutoTeleFruits, function(s) Config.AutoTeleFruits = s; if not s then StopTween() end end)
+FruitSec:AddButton("Quay Trái Ngẫu Nhiên (BFRandom)", "Dùng Beli quay trái", function() InvokeRemote("BFRandom", "Buy") end)
+FruitSec:AddButton("Quay Trái Event (CandyFruit)", "Dùng Candy quay trái", function() InvokeRemote("TestingEvent", "CandyFruit", "Buy", 1, 1) end)
 
-Tabs.Fruits:AddSection("Mua Trái Stock (Chọn Trái & Bấm Mua)")
-Tabs.Fruits:AddDropdown("StockFruitDropdown", {
-    Title = "Chọn Trái muốn mua:", Values = DataTables.AllFruitsList, Multi = false, Default = Config.SelectedStockFruit,
-    Callback = function(val) Config.SelectedStockFruit = val; SaveSettings() end
-})
-Tabs.Fruits:AddButton({
-    Title = "Mua Trái Đã Chọn Ngay",
-    Callback = function()
-        local fName = Config.SelectedStockFruit
-        pcall(function()
-            local sr = RemotesFolder and RemotesFolder:FindFirstChild("FruitStockRequest")
-            if sr then sr:InvokeServer("BuyBeli", { Fruit = fName }); sr:InvokeServer("Buy", fName) end
-        end)
-        ShowNotification("Mua Trái Stock", "Đã gửi yêu cầu mua: " .. tostring(fName))
-    end
-})
+local StockSec = Tabs.Fruits:AddSection("Mua Trái Stock (Chọn Trái & Bấm Mua)")
+StockSec:AddDropdown("Chọn Trái muốn mua", DataTables.AllFruitsList, Config.SelectedStockFruit, false, function(val) Config.SelectedStockFruit = val; SaveSettings() end)
+StockSec:AddButton("Mua Trái Đã Chọn Ngay", "FruitStockRequest", function()
+    local fName = Config.SelectedStockFruit
+    pcall(function()
+        local sr = RemotesFolder and RemotesFolder:FindFirstChild("FruitStockRequest")
+        if sr then sr:InvokeServer("BuyBeli", { Fruit = fName }); sr:InvokeServer("Buy", fName) end
+    end)
+    ShowNotification("Mua Trái Stock", "Đã gửi yêu cầu mua: " .. tostring(fName))
+end)
 
 -- TAB NHÂN VẬT & PLAYER
 local function StopMobileFly()
@@ -1188,90 +2644,79 @@ local function GetServerPlayerNames()
     return list
 end
 
-Tabs.Local:AddSection("Player")
-UI.PlayerDropdown = Tabs.Local:AddDropdown("TargetPlayerDropdown", {
-    Title = "Chọn Player trong server", Values = GetServerPlayerNames(), Multi = false, Default = 1,
-    Callback = function(val) Config.TargetPlayerName = val end
-})
-Tabs.Local:AddButton({
-    Title = "Reset Danh Sách Player",
-    Callback = function()
-        local names = GetServerPlayerNames()
-        pcall(function() UI.PlayerDropdown:SetValues(names) end)
-        Config.TargetPlayerName = names[1] or ""
-        ShowNotification("Player", "Đã làm mới danh sách (" .. #names .. " mục)!")
+local PlayerSec = Tabs.Local:AddSection("Player")
+local initPlayers = GetServerPlayerNames()
+Config.TargetPlayerName = initPlayers[1] or ""
+UI.PlayerDropdown = PlayerSec:AddDropdown("Chọn Player trong server", initPlayers, initPlayers[1], false, function(val) Config.TargetPlayerName = val end)
+PlayerSec:AddButton("Reset Danh Sách Player", "Cập nhật người chơi hiện tại", function()
+    local names = GetServerPlayerNames()
+    pcall(function() UI.PlayerDropdown:Refresh(names) end)
+    Config.TargetPlayerName = names[1] or ""
+    ShowNotification("Player", "Đã làm mới danh sách (" .. #names .. " mục)!")
+end)
+PlayerSec:AddToggle("Auto Tele Player", "Bám theo Player đã chọn", false, function(s) Config.AutoTelePlayer = s; if not s then StopTween() end end)
+PlayerSec:AddToggle("Quan Sát Player (Spectate)", "Xem góc nhìn của Player", false, function(s)
+    Config.SpectatePlayer = s
+    if not s then
+        local cam = workspace.CurrentCamera
+        local myHum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if cam and myHum then cam.CameraSubject = myHum end
     end
-})
-Tabs.Local:AddToggle("AutoTelePlayer", {
-    Title = "Auto Tele Player", Default = false,
-    Callback = function(s) Config.AutoTelePlayer = s; if not s then StopTween() end end
-})
-Tabs.Local:AddToggle("SpectatePlayer", {
-    Title = "Quan Sát Player (Góc Nhìn Player)", Default = false,
-    Callback = function(s)
-        Config.SpectatePlayer = s
-        if not s then
-            local cam = workspace.CurrentCamera
-            local myHum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-            if cam and myHum then cam.CameraSubject = myHum end
-        end
-    end
-})
+end)
 
-Tabs.Local:AddSection("Di Chuyển Nhân Vật")
-Tabs.Local:AddToggle("FlyEnabled", { Title = "Bay Tự Do (Fly Joystick)", Default = Config.Local.FlyEnabled, Callback = function(s) Config.Local.FlyEnabled = s; if not s then StopMobileFly() end; SaveSettings() end })
-Tabs.Local:AddSlider("FlySpeed", { Title = "Tốc độ bay", Default = Config.Local.FlySpeed, Min = 20, Max = 300, Rounding = 0, Callback = function(v) Config.Local.FlySpeed = v; SaveSettings() end })
-Tabs.Local:AddToggle("SpeedEnabled", { Title = "Tăng Tốc Độ Chạy", Default = Config.Local.SpeedEnabled, Callback = function(s) Config.Local.SpeedEnabled = s; if not s then local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"); if h then h.WalkSpeed = 16 end end; SaveSettings() end })
-Tabs.Local:AddSlider("WalkSpeed", { Title = "Chỉ số Speed", Default = Config.Local.WalkSpeed, Min = 16, Max = 300, Rounding = 0, Callback = function(v) Config.Local.WalkSpeed = v; SaveSettings() end })
-Tabs.Local:AddToggle("JumpEnabled", { Title = "Tăng Lực Nhảy", Default = Config.Local.JumpEnabled, Callback = function(s) Config.Local.JumpEnabled = s; if not s then local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"); if h then h.JumpPower = 50 end end; SaveSettings() end })
-Tabs.Local:AddSlider("JumpPower", { Title = "Chỉ số Jump", Default = Config.Local.JumpPower, Min = 50, Max = 350, Rounding = 0, Callback = function(v) Config.Local.JumpPower = v; SaveSettings() end })
-Tabs.Local:AddToggle("InfJump", { Title = "Nhảy Vô Hạn (Inf Jump)", Default = Config.Local.InfJump, Callback = function(s) Config.Local.InfJump = s; SaveSettings() end })
+local MoveSec = Tabs.Local:AddSection("Di Chuyển Nhân Vật")
+MoveSec:AddToggle("Bay Tự Do (Fly Joystick)", "Hỗ trợ PC & Mobile", Config.Local.FlyEnabled, function(s) Config.Local.FlyEnabled = s; if not s then StopMobileFly() end; SaveSettings() end)
+MoveSec:AddSlider("Tốc độ bay", 20, 300, Config.Local.FlySpeed, 0, function(v) Config.Local.FlySpeed = v; SaveSettings() end)
+MoveSec:AddToggle("Tăng Tốc Độ Chạy", "Bật WalkSpeed tùy chỉnh", Config.Local.SpeedEnabled, function(s)
+    Config.Local.SpeedEnabled = s
+    if not s then local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"); if h then h.WalkSpeed = 16 end end
+    SaveSettings()
+end)
+MoveSec:AddSlider("Chỉ số Speed", 16, 300, Config.Local.WalkSpeed, 0, function(v) Config.Local.WalkSpeed = v; SaveSettings() end)
+MoveSec:AddToggle("Tăng Lực Nhảy", "Bật JumpPower tùy chỉnh", Config.Local.JumpEnabled, function(s)
+    Config.Local.JumpEnabled = s
+    if not s then local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"); if h then h.JumpPower = 50 end end
+    SaveSettings()
+end)
+MoveSec:AddSlider("Chỉ số Jump", 50, 350, Config.Local.JumpPower, 0, function(v) Config.Local.JumpPower = v; SaveSettings() end)
+MoveSec:AddToggle("Nhảy Vô Hạn (Inf Jump)", "Nhảy liên tục trên không", Config.Local.InfJump, function(s) Config.Local.InfJump = s; SaveSettings() end)
 
--- TAB CÀI ĐẶT (KHÔNG CÓ CHỈNH SỬA UI, CHỈNH SỐ LƯỢNG BẰNG SLIDER)
-Tabs.Settings:AddSection("Cấu Hình Chiến Đấu & Di Chuyển")
-Tabs.Settings:AddDropdown("MoveMode", { Title = "Kiểu di chuyển", Values = DataTables.MoveModes, Multi = false, Default = Config.MoveMode, Callback = function(v) Config.MoveMode = v; SaveSettings() end })
-Tabs.Settings:AddDropdown("BodyPosture", { Title = "Tư thế đánh quái", Values = DataTables.BodyPostures, Multi = false, Default = Config.BodyPosture, Callback = function(v) Config.BodyPosture = v; SaveSettings() end })
-UI.HeightSlider = Tabs.Settings:AddSlider("HeightSlider", {
-    Title = "Độ cao đứng đánh quái", Default = Config.Height, Min = 3.0, Max = 16.0, Rounding = 1,
-    Callback = function(v) Config.Height = v; SaveSettings() end
-})
-Tabs.Settings:AddSlider("TweenSpeedSlider", { Title = "Tốc độ bay Tween", Default = Config.TweenSpeed, Min = 80, Max = 450, Rounding = 0, Callback = function(v) Config.TweenSpeed = v; SaveSettings() end })
-Tabs.Settings:AddSlider("MaxHitSlider", { Title = "Số quái gom Multi-Hit", Default = Config.MaxHitMobs, Min = 1, Max = 10, Rounding = 0, Callback = function(v) Config.MaxHitMobs = math.floor(v); SaveSettings() end })
-Tabs.Settings:AddToggle("RotateEnabled", { Title = "Xoay Quanh Quái Khi Đánh", Default = Config.RotateEnabled, Callback = function(s) Config.RotateEnabled = s; SaveSettings() end })
-Tabs.Settings:AddDropdown("RotateMode", { Title = "Kiểu xoay", Values = DataTables.RotateModes, Multi = false, Default = Config.RotateMode, Callback = function(v) Config.RotateMode = v; SaveSettings() end })
-Tabs.Settings:AddToggle("WalkOnWater", { Title = "Đi Trên Mặt Nước (Walk On Water)", Default = Config.WalkOnWater, Callback = function(s) Config.WalkOnWater = s; SaveSettings() end })
-Tabs.Settings:AddToggle("AutoHaki", { Title = "Tự Động Bật Haki Vũ Trang", Default = Config.AutoHaki, Callback = function(s) Config.AutoHaki = s; SaveSettings() end })
+-- TAB CÀI ĐẶT
+local CombatCfgSec = Tabs.Settings:AddSection("Cấu Hình Chiến Đấu & Di Chuyển")
+CombatCfgSec:AddDropdown("Kiểu di chuyển", DataTables.MoveModes, Config.MoveMode, false, function(v) Config.MoveMode = v; SaveSettings() end)
+CombatCfgSec:AddDropdown("Tư thế đánh quái", DataTables.BodyPostures, Config.BodyPosture, false, function(v) Config.BodyPosture = v; SaveSettings() end)
+UI.HeightSlider = CombatCfgSec:AddSlider("Độ cao đứng đánh quái", 3.0, 16.0, Config.Height, 1, function(v) Config.Height = v; SaveSettings() end)
+CombatCfgSec:AddSlider("Tốc độ bay Tween", 80, 450, Config.TweenSpeed, 0, function(v) Config.TweenSpeed = v; SaveSettings() end)
+CombatCfgSec:AddSlider("Số quái gom Multi-Hit", 1, 10, Config.MaxHitMobs, 0, function(v) Config.MaxHitMobs = math.floor(v); SaveSettings() end)
+CombatCfgSec:AddToggle("Xoay Quanh Quái Khi Đánh", "Né đòn đánh cận chiến", Config.RotateEnabled, function(s) Config.RotateEnabled = s; SaveSettings() end)
+CombatCfgSec:AddDropdown("Kiểu xoay", DataTables.RotateModes, Config.RotateMode, false, function(v) Config.RotateMode = v; SaveSettings() end)
+CombatCfgSec:AddToggle("Đi Trên Mặt Nước (Walk On Water)", "Tạo sàn ẩn trên mặt biển", Config.WalkOnWater, function(s) Config.WalkOnWater = s; SaveSettings() end)
+CombatCfgSec:AddToggle("Tự Động Bật Haki Vũ Trang", "Tự kích hoạt Buso Haki", Config.AutoHaki, function(s) Config.AutoHaki = s; SaveSettings() end)
 
-UI.AttackToggle = Tabs.Settings:AddToggle("AttackToggle", { Title = "Tự Động Đánh M1 (Remote)", Default = Config.AttackEnabled, Callback = function(s) Config.AttackEnabled = s end })
-UI.AutoClickToggle = Tabs.Settings:AddToggle("AutoClickToggle", { Title = "Auto Click Duy Nhất (Không chạm UI)", Default = Config.AutoClickEnabled, Callback = function(s) Config.AutoClickEnabled = s; SaveSettings() end })
-UI.SettingWeaponDropdown = Tabs.Settings:AddDropdown("SettingWeaponType", {
-    Title = "Loại vũ khí", Values = DataTables.WeaponTypes, Multi = false, Default = Config.SelectedWeaponType,
-    Callback = function(selected)
-        if State.SyncingWeapon then return end
-        State.SyncingWeapon = true; Config.SelectedWeaponType = selected
-        if UI.FarmWeaponDropdown then pcall(function() UI.FarmWeaponDropdown:SetValue(selected) end) end
-        SaveSettings(); State.SyncingWeapon = false
-    end
-})
-Tabs.Settings:AddToggle("AutoEquip", { Title = "Tự Động Cầm Vũ Khí", Default = Config.AutoEquip, Callback = function(s) Config.AutoEquip = s; SaveSettings() end })
-Tabs.Settings:AddToggle("MultiHit", { Title = "Đánh Lan Nhiều Quái (Multi-Hit)", Default = Config.MultiHitEnabled, Callback = function(s) Config.MultiHitEnabled = s; table.clear(State.TaggedMobs); SaveSettings() end })
-Tabs.Settings:AddToggle("RemoteQuest", { Title = "Nhận Nhiệm Vụ Từ Xa", Default = Config.RemoteQuest, Callback = function(s) Config.RemoteQuest = s; State.remoteQuestAttempts = 0; SaveSettings() end })
+UI.AttackToggle = CombatCfgSec:AddToggle("Tự Động Đánh M1 (Remote)", "Đánh nhanh bằng Remote", Config.AttackEnabled, function(s) Config.AttackEnabled = s end)
+UI.AutoClickToggle = CombatCfgSec:AddToggle("Auto Click Duy Nhất (Không chạm UI)", "Click giữa màn hình an toàn", Config.AutoClickEnabled, function(s) Config.AutoClickEnabled = s; SaveSettings() end)
+UI.SettingWeaponDropdown = CombatCfgSec:AddDropdown("Loại vũ khí", DataTables.WeaponTypes, Config.SelectedWeaponType, false, function(selected)
+    if State.SyncingWeapon then return end
+    State.SyncingWeapon = true; Config.SelectedWeaponType = selected
+    if UI.FarmWeaponDropdown then pcall(function() UI.FarmWeaponDropdown:SetValue(selected) end) end
+    SaveSettings(); State.SyncingWeapon = false
+end)
+CombatCfgSec:AddToggle("Tự Động Cầm Vũ Khí", "Auto Equip vũ khí đã chọn", Config.AutoEquip, function(s) Config.AutoEquip = s; SaveSettings() end)
+CombatCfgSec:AddToggle("Đánh Lan Nhiều Quái (Multi-Hit)", "Gây dame nhiều quái cùng lúc", Config.MultiHitEnabled, function(s) Config.MultiHitEnabled = s; table.clear(State.TaggedMobs); SaveSettings() end)
+CombatCfgSec:AddToggle("Nhận Nhiệm Vụ Từ Xa", "Ưu tiên nhận Quest bằng Remote", Config.RemoteQuest, function(s) Config.RemoteQuest = s; State.remoteQuestAttempts = 0; SaveSettings() end)
 
-Tabs.Settings:AddSection("Hệ Thống")
-Tabs.Settings:AddToggle("AntiAfk", { Title = "Chống Đuổi AFK (Anti-AFK)", Default = Config.AntiAfk, Callback = function(s) Config.AntiAfk = s; SaveSettings() end })
-Tabs.Settings:AddToggle("AutoSave", { Title = "Tự Động Lưu Cấu Hình", Default = Config.AutoSave, Callback = function(s) Config.AutoSave = s; SaveSettings(true) end })
-Tabs.Settings:AddToggle("AutoExecute", { Title = "Tự Động Chạy Farm Khi Vào Game", Default = Config.AutoExecute, Callback = function(s) Config.AutoExecute = s; SaveSettings() end })
-Tabs.Settings:AddButton({
-    Title = "Thoát & Dọn Sạch Script (Unload)",
-    Callback = function()
-        State.Unloaded = true
-        for _, c in ipairs(State.Connections) do pcall(function() c:Disconnect() end) end
-        ResetAllStates(); StopMobileFly(); ClearESP()
-        if waterPlatform then waterPlatform:Destroy() end
-        CleanupOldGuis()
-        pcall(function() Fluent:Destroy() end)
-    end
-})
+local SysSec = Tabs.Settings:AddSection("Hệ Thống")
+SysSec:AddToggle("Chống Đuổi AFK (Anti-AFK)", "Ngăn ngắt kết nối sau 20 phút", Config.AntiAfk, function(s) Config.AntiAfk = s; SaveSettings() end)
+SysSec:AddToggle("Tự Động Lưu Cấu Hình", "Lưu vào " .. Constants.CONFIG_FILE, Config.AutoSave, function(s) Config.AutoSave = s; SaveSettings(true) end)
+SysSec:AddToggle("Tự Động Chạy Farm Khi Vào Game", "Tự bật Auto Farm khi load script", Config.AutoExecute, function(s) Config.AutoExecute = s; SaveSettings() end)
+SysSec:AddButton("Thoát & Dọn Sạch Script (Unload)", "Tắt toàn bộ vòng lặp & xóa UI", function()
+    State.Unloaded = true
+    for _, c in ipairs(State.Connections) do pcall(function() c:Disconnect() end) end
+    ResetAllStates(); StopMobileFly(); ClearESP()
+    if waterPlatform then waterPlatform:Destroy() end
+    CleanupOldGuis()
+    pcall(function() Window:Destroy() end)
+end)
 
 -- ==========================================
 -- 8. VÒNG LẶP THÔNG MINH, ANTI-AFK, HIGHLIGHT & FARM
@@ -1451,7 +2896,6 @@ TrackConn(Services.RunService.Heartbeat:Connect(function()
     end
 end))
 
--- Vòng lặp Farm Level
 task.spawn(function()
     while not State.Unloaded do
         if Config.AutoFarmLevel and not State.IsEvadingLowHP then
@@ -1935,4 +3379,4 @@ if Config.AutoExecute then
     ActivateAutoFarm(true)
 end
 
-ShowNotification("NL HUB", "Đã tải Full Script hoàn thiện thành công!")
+ShowNotification("NL HUB", "Đã tải Full Script (NHATCO x Obsidian Glass) thành công!")
